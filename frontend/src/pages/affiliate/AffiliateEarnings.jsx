@@ -76,7 +76,10 @@ function formatDay(iso) {
 function displayName(value) {
   const raw = String(value || '').trim()
   if (!raw) return 'there'
-  return raw.charAt(0).toUpperCase() + raw.slice(1)
+  return raw
+    .split(/\s+/)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ')
 }
 
 function rangeStart(rangeId) {
@@ -102,7 +105,7 @@ function inRange(iso, from) {
 
 function AffiliateEarnings() {
   const { user } = useAuth()
-  const firstName = displayName(user?.fullName?.split(' ')[0])
+  const fullName = displayName(user?.fullName)
   const [range, setRange] = useState('all')
   const [metric, setMetric] = useState('share')
   const [data, setData] = useState(null)
@@ -229,7 +232,7 @@ function AffiliateEarnings() {
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-200/70">Earnings</p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
-            Hello, <span className="text-teal-300">{firstName}</span>
+            Hello, <span className="text-teal-300">{fullName}</span>
           </h1>
         </div>
 
