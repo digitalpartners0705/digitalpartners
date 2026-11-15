@@ -1,6 +1,7 @@
 const { query } = require('../config/db')
 const { PACKAGE_NAMES, canPurchasePackage, resolvePackage } = require('../data/commissions')
 const { creditUplineCommissions } = require('../services/affiliateCommission')
+const { notifyPaymentConfirmed } = require('../services/mail')
 const {
   ORDER_FIELDS,
   ORDER_RETURNING,
@@ -449,6 +450,8 @@ const createManualOrder = async (req, res) => {
       order.commission_total = await syncCommissionTotal(order.id)
     }
 
+    if (markPaid) notifyPaymentConfirmed(order)
+
     return res.status(201).json({ order: mapOrder(order) })
   } catch (error) {
     console.error('Manual order error:', error.message)
@@ -475,6 +478,7 @@ const recordPayment = async (req, res) => {
     }
 
     const captured = paymentStatus === 'captured'
+    const alreadyPaid = current.payment_status === 'captured' || current.status === 'paid'
     const updated = await query(
       `UPDATE orders
        SET payment_status = $1,
@@ -514,6 +518,8 @@ const recordPayment = async (req, res) => {
       })
       order.commission_total = await syncCommissionTotal(order.id)
     }
+
+    if (captured && !alreadyPaid) notifyPaymentConfirmed(order)
 
     return res.json({ order: mapOrder(order) })
   } catch (error) {
@@ -713,6 +719,8 @@ const approveOrderRequest = async (req, res) => {
     } catch (error) {
       console.error('Commission credit failed after approval:', error.message)
     }
+
+    notifyPaymentConfirmed(order)
 
     return res.json({ order: mapOrder(order), subscriptionStarted: true })
   } catch (error) {

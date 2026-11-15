@@ -6,6 +6,7 @@ const { PACKAGE_NAMES, canPurchasePackage } = require('../data/commissions')
 const { OFFLINE_PROVIDER, createOrder, mapOrder } = require('../services/orders')
 const storage = require('../services/storage')
 const { accountDisabledPayload } = require('../middleware/auth')
+const { notifySignupEmails } = require('../services/mail')
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const VALID_PROMO_CODES = new Set(['WELCOME10', 'DIGITAL25', 'VIDHYA'])
@@ -108,7 +109,7 @@ const findSponsorByCode = async (rawCode) => {
   const referralCode = String(rawCode || '').trim()
   if (!referralCode) return null
   const result = await query(
-    `SELECT id, referral_code, knowledge_package, full_name
+    `SELECT id, referral_code, knowledge_package, full_name, email
      FROM users
      WHERE LOWER(referral_code) = LOWER($1)
      LIMIT 1`,
@@ -238,6 +239,7 @@ const signup = async (req, res) => {
 
     const created = result.rows[0]
     const user = await publicUser(created)
+    notifySignupEmails({ user: created, sponsor })
     return res.status(201).json({
       token: signToken(user),
       user,
