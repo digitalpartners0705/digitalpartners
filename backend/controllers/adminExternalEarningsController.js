@@ -5,7 +5,7 @@ const { query } = require('../config/db')
  * an offline programme) that the company agreed to show on this platform.
  *
  * They are stored in affiliate_earnings with source = 'external' so the affiliate
- * dashboard and leaderboard count them, but they are NEVER part of the payable balance.
+ * dashboard counts them. The leaderboard does not. They are NEVER part of the payable balance.
  */
 const EXTERNAL_SOURCE = 'external'
 const EXTERNAL_INCOME_TYPE = 'external'

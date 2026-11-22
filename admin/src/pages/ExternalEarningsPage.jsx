@@ -197,7 +197,7 @@ function AddExternalModal({ onClose, onCreated }) {
           <div>
             <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Add external earnings</h2>
             <p className="mt-1 text-sm text-slate-500">
-              Show earnings from another platform on this affiliate&apos;s dashboard and leaderboard.
+              Show earnings from another platform on this affiliate&apos;s dashboard. They do not change the leaderboard.
             </p>
           </div>
           <button
@@ -339,7 +339,7 @@ function RemoveModal({ entry, onClose, onRemoved }) {
           <h2 className="text-lg font-extrabold tracking-tight text-slate-900">Remove external earnings</h2>
           <p className="mt-1 text-sm text-slate-500">
             {moneyExact(entry.amount)} for {entry.earner.name || entry.earner.email} will stop showing on their
-            dashboard and leaderboard. The record is kept for audit.
+            dashboard. The leaderboard never included this amount. The record is kept for audit.
           </p>
         </div>
         <div className="space-y-3 px-5 py-4">
@@ -425,7 +425,7 @@ function ExternalEarningsPage() {
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">External earnings</h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-500">
             Earnings an affiliate made on another platform that you agreed to show here. These appear on their
-            dashboard and the leaderboard but are never part of the payable balance.
+            dashboard but are never part of the payable balance or the leaderboard.
           </p>
         </div>
         <button
@@ -647,7 +647,7 @@ function ExternalEarningsPage() {
           onCreated={(entry) => {
             setAdding(false)
             setNotice(
-              `${moneyExact(entry.amount)} added for ${entry.earner.name || entry.earner.email}. It now shows on their dashboard and the leaderboard, and is not payable.`,
+              `${moneyExact(entry.amount)} added for ${entry.earner.name || entry.earner.email}. It now shows on their dashboard, is not payable, and does not count on the leaderboard.`,
             )
             setStatus('credited')
             setPage(1)

@@ -5,7 +5,12 @@ const storage = require('../services/storage')
 
 const rankBoard = async (window, viewerId) => {
   const params = []
-  const filters = [`e.status = 'credited'`, `COALESCE(u.leaderboard_hidden, FALSE) = FALSE`]
+  // External earnings stay on the affiliate dashboard, but rankings use platform earnings only.
+  const filters = [
+    `e.status = 'credited'`,
+    `e.source <> 'external'`,
+    `COALESCE(u.leaderboard_hidden, FALSE) = FALSE`,
+  ]
 
   if (window.from) {
     params.push(window.from)
@@ -148,8 +153,8 @@ const myEarnings = async (req, res) => {
     )
 
     // External rows are earnings carried forward from another platform. They count in
-    // every total and on the leaderboard, but they are not sales, so they stay out of
-    // sale-based breakdowns (states, package shares, commission counts).
+    // dashboard totals, but they are not sales and they do not affect the leaderboard,
+    // so they stay out of sale-based breakdowns (states, package shares, commission counts).
     const rows = result.rows
     const isExternal = (row) => row.source === 'external'
     const saleRows = rows.filter((row) => !isExternal(row))

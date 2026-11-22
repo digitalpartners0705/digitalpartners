@@ -205,7 +205,7 @@ function EarnerDetail() {
           <p className="font-semibold">Pay only the payable balance: {moneyExact(totals.credited)}</p>
           <p className="mt-0.5 text-xs leading-5">
             This affiliate sees {moneyExact(totals.shownToAffiliate)} on their dashboard. {moneyExact(totals.external)} of
-            that is external earnings added by admin for display and ranking only — it is not owed.{' '}
+            that is external earnings added by admin for display only — it is not owed and does not count on the leaderboard.{' '}
             <Link to="/external-earnings" className="font-semibold underline">
               Manage external earnings
             </Link>
