@@ -77,7 +77,7 @@ const listLeaderboardVisibility = async (req, res) => {
          COALESCE((
            SELECT SUM(e.amount)::NUMERIC
            FROM affiliate_earnings e
-           WHERE e.user_id = u.id AND e.status = 'credited'
+           WHERE e.user_id = u.id AND e.status = 'credited' AND e.source <> 'external'
          ), 0) AS total_earned
        FROM users u
        ${whereClause}
@@ -137,7 +137,7 @@ const updateLeaderboardVisibility = async (req, res) => {
     const earnedResult = await query(
       `SELECT COALESCE(SUM(amount), 0)::NUMERIC AS total_earned
        FROM affiliate_earnings
-       WHERE user_id = $1 AND status = 'credited'`,
+       WHERE user_id = $1 AND status = 'credited' AND source <> 'external'`,
       [userId],
     )
 

@@ -110,7 +110,8 @@ function LeaderboardVisibilityPage() {
         <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Leaderboard visibility</h1>
         <p className="mt-1 text-sm text-slate-500">
           Hide specific affiliates from Weekly, Monthly, and Overall boards. Hidden people are skipped when ranks
-          are calculated. Their commissions and earnings stay unchanged.
+          are calculated. Their commissions and earnings stay unchanged. All-time earned here is platform earnings
+          only and leaves out external earnings.
         </p>
       </div>
 
@@ -190,7 +191,9 @@ function LeaderboardVisibilityPage() {
                 <th className="px-5 py-3.5">Affiliate</th>
                 <th className="px-4 py-3.5">Phone</th>
                 <th className="px-4 py-3.5">Referral code</th>
-                <th className="px-4 py-3.5">All-time earned</th>
+                <th className="px-4 py-3.5" title="Platform earnings only. External earnings are not included.">
+                  All-time earned
+                </th>
                 <th className="px-4 py-3.5">Status</th>
                 <th className="px-5 py-3.5 text-right">Action</th>
               </tr>
