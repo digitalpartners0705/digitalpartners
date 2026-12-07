@@ -20,14 +20,14 @@ const contactDetails = [
   },
   {
     label: 'Phone',
-    value: '+91 7455 903 359',
-    href: 'tel:+917455903359',
+    value: '+91 92140 71924',
+    href: 'tel:+919214071924',
     icon: 'phone',
   },
   {
     label: 'WhatsApp',
     value: 'Chat with us',
-    href: 'https://wa.me/917455903359',
+    href: 'https://wa.me/919214071924',
     icon: 'chat',
   },
 ]
