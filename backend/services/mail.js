@@ -216,6 +216,39 @@ const sendPaymentReceivedEmail = ({ name, email, packageName, orderNumber, amoun
   })
 }
 
+const sendPasswordResetOtpEmail = ({ name, email, otp, expiresMinutes = 10 }) => {
+  const firstName = String(name || '').trim().split(/\s+/)[0] || 'there'
+  const code = String(otp || '').trim()
+
+  return sendEmail({
+    to: email,
+    toName: name,
+    subject: `${code} is your Digital Vidhya password reset code`,
+    html: wrapHtml({
+      title: 'Reset your password',
+      greeting: `Hello ${firstName},`,
+      bodyHtml: `
+        <p style="margin:0 0 14px;font-size:15px;line-height:1.6;">We received a request to reset the password for your Digital Vidhya account. Enter the 6-digit verification code below to continue:</p>
+        <div style="margin:22px 0;padding:18px 20px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;text-align:center;">
+          <p style="margin:0 0 6px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#64748b;font-weight:700;">Verification Code</p>
+          <p style="margin:0;font-size:32px;font-weight:800;letter-spacing:0.32em;color:#10203c;font-family:'Courier New',Courier,monospace;">${escapeHtml(code)}</p>
+        </div>
+        <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#475569;">This code will expire in <strong>${expiresMinutes} minutes</strong> and can only be used once.</p>
+        <p style="margin:0;font-size:14px;line-height:1.6;color:#475569;">For your security, never share this code with anyone.</p>
+      `,
+    }),
+    text: [
+      `Hello ${firstName},`,
+      '',
+      'We received a request to reset the password for your Digital Vidhya account.',
+      `Your 6-digit verification code is: ${code}`,
+      '',
+      `This code will expire in ${expiresMinutes} minutes and can only be used once.`,
+      'If you did not request a password reset, you can safely ignore this email.',
+    ].join('\n'),
+  })
+}
+
 const notifySignupEmails = ({ user, sponsor }) => {
   if (user?.email) {
     queueEmail(() =>
@@ -258,6 +291,7 @@ module.exports = {
   sendWelcomeEmail,
   sendReferralJoinedEmail,
   sendPaymentReceivedEmail,
+  sendPasswordResetOtpEmail,
   notifySignupEmails,
   notifyPaymentConfirmed,
 }

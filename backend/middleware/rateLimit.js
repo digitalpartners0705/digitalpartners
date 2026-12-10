@@ -24,4 +24,27 @@ const contactLimiter = rateLimit({
   handler: jsonHandler,
 })
 
-module.exports = { authPublicLimiter, contactLimiter }
+/** Step 1: Request / resend password reset OTP emails */
+const forgotPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: jsonHandler,
+})
+
+/** Step 2: Verify 6-digit password reset OTP */
+const verifyResetOtpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: jsonHandler,
+})
+
+module.exports = {
+  authPublicLimiter,
+  contactLimiter,
+  forgotPasswordLimiter,
+  verifyResetOtpLimiter,
+}

@@ -6,8 +6,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const fieldClass =
   'w-full rounded-lg border border-[#d5dbe6] bg-white px-3.5 py-2.5 text-sm text-[#12203a] outline-none transition placeholder:text-slate-400 focus:border-[#e0a31a] focus:ring-2 focus:ring-[#f6d98a]'
 
-function LoginForm({ onSwitchToSignup, onSuccess }) {
-  const [form, setForm] = useState({ email: '', password: '' })
+function LoginForm({ initialEmail = '', onSwitchToSignup, onSwitchToForgot, onSuccess }) {
+  const [form, setForm] = useState({ email: initialEmail, password: '' })
   const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
@@ -99,7 +99,11 @@ function LoginForm({ onSwitchToSignup, onSuccess }) {
         </div>
 
         <div className="flex justify-end">
-          <button type="button" className="text-sm font-semibold text-[#c48a09] hover:text-[#a87408]">
+          <button
+            type="button"
+            onClick={() => onSwitchToForgot?.(form.email.trim())}
+            className="text-sm font-semibold text-[#c48a09] hover:text-[#a87408]"
+          >
             Forgot Password?
           </button>
         </div>

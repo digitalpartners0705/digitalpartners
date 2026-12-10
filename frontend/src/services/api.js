@@ -97,6 +97,26 @@ export const loginUser = async (payload) => {
   return response.data
 }
 
+export const requestPasswordReset = async (email) => {
+  const response = await api.post('/api/auth/forgot-password', { email })
+  return response.data
+}
+
+export const verifyPasswordResetOtp = async ({ email, otp }) => {
+  const response = await api.post('/api/auth/verify-reset-otp', { email, otp })
+  return response.data
+}
+
+export const resetPasswordWithOtp = async ({ email, otp, newPassword, confirmPassword }) => {
+  const response = await api.post('/api/auth/reset-password', {
+    email,
+    otp,
+    newPassword,
+    confirmPassword,
+  })
+  return response.data
+}
+
 export const getCurrentUser = async () => {
   const response = await api.get('/api/auth/me')
   localStorage.setItem(USER_KEY, JSON.stringify(response.data.user))

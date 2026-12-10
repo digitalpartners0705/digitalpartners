@@ -457,6 +457,28 @@ const initAchievementTable = async () => {
   )
 }
 
+const initPasswordResetTable = async () => {
+  await query(`
+    CREATE TABLE IF NOT EXISTS password_reset_otps (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      email TEXT NOT NULL,
+      otp_hash TEXT NOT NULL,
+      attempts INT NOT NULL DEFAULT 0,
+      expires_at TIMESTAMPTZ NOT NULL,
+      consumed_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `)
+
+  await query(
+    `CREATE INDEX IF NOT EXISTS password_reset_otps_user_id_idx ON password_reset_otps (user_id, created_at DESC)`,
+  )
+  await query(
+    `CREATE INDEX IF NOT EXISTS password_reset_otps_email_idx ON password_reset_otps (LOWER(email), created_at DESC)`,
+  )
+}
+
 module.exports = {
   pool,
   query,
@@ -469,6 +491,7 @@ module.exports = {
   initContactTable,
   initAnnouncementTable,
   initAchievementTable,
+  initPasswordResetTable,
   createReferralCode,
   ensureReferralCodes,
 }

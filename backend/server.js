@@ -12,6 +12,7 @@ const {
   initContactTable,
   initAnnouncementTable,
   initAchievementTable,
+  initPasswordResetTable,
 } = require('./config/db')
 const {
   seedCatalog,
@@ -50,6 +51,7 @@ const ensureReady = () => {
       await initContactTable()
       await initAnnouncementTable()
       await initAchievementTable()
+      await initPasswordResetTable()
       await seedCatalog()
       await seedTrainingDays()
       await seedAnnouncements()

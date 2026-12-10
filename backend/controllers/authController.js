@@ -1,3 +1,4 @@
+const crypto = require('crypto')
 const fs = require('fs')
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
@@ -6,7 +7,7 @@ const { PACKAGE_NAMES, canPurchasePackage } = require('../data/commissions')
 const { OFFLINE_PROVIDER, createOrder, mapOrder } = require('../services/orders')
 const storage = require('../services/storage')
 const { accountDisabledPayload } = require('../middleware/auth')
-const { notifySignupEmails } = require('../services/mail')
+const { notifySignupEmails, sendPasswordResetOtpEmail } = require('../services/mail')
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const VALID_PROMO_CODES = new Set(['WELCOME10', 'DIGITAL25', 'VIDHYA'])
@@ -494,6 +495,240 @@ const updateProfile = async (req, res) => {
   }
 }
 
+const OTP_EXPIRY_MINUTES = 10
+const OTP_MAX_ATTEMPTS = 5
+const OTP_RESEND_COOLDOWN_SECONDS = 45
+const OTP_PATTERN = /^\d{6}$/
+const GENERIC_OTP_SENT_MESSAGE =
+  'If an account exists with this email, a 6-digit verification code has been sent.'
+
+const hashResetOtp = (userId, otp) =>
+  crypto
+    .createHash('sha256')
+    .update(`${userId}:${otp}:${process.env.JWT_SECRET || ''}`)
+    .digest('hex')
+
+const otpHashMatches = (expectedHash, providedHash) => {
+  const a = Buffer.from(String(expectedHash || ''), 'hex')
+  const b = Buffer.from(String(providedHash || ''), 'hex')
+  return a.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b)
+}
+
+const findAndValidateResetOtp = async (email, otp) => {
+  const result = await query(
+    `SELECT o.id, o.user_id, o.otp_hash, o.attempts, o.expires_at
+     FROM password_reset_otps o
+     JOIN users u ON u.id = o.user_id
+     WHERE LOWER(o.email) = LOWER($1)
+       AND o.consumed_at IS NULL
+       AND o.expires_at > NOW()
+       AND COALESCE(u.is_active, TRUE) = TRUE
+     ORDER BY o.created_at DESC
+     LIMIT 1`,
+    [email],
+  )
+
+  const row = result.rows[0]
+  if (!row) {
+    return {
+      error: {
+        status: 400,
+        message: 'Invalid or expired verification code. Please request a new code.',
+      },
+    }
+  }
+
+  if (row.attempts >= OTP_MAX_ATTEMPTS) {
+    await query('UPDATE password_reset_otps SET consumed_at = NOW() WHERE id = $1', [row.id])
+    return {
+      error: {
+        status: 400,
+        message: 'Too many invalid attempts. Please request a new verification code.',
+      },
+    }
+  }
+
+  const providedHash = hashResetOtp(row.user_id, otp)
+  if (!otpHashMatches(row.otp_hash, providedHash)) {
+    const nextAttempts = row.attempts + 1
+    if (nextAttempts >= OTP_MAX_ATTEMPTS) {
+      await query(
+        'UPDATE password_reset_otps SET attempts = $1, consumed_at = NOW() WHERE id = $2',
+        [nextAttempts, row.id],
+      )
+      return {
+        error: {
+          status: 400,
+          message: 'Too many invalid attempts. Please request a new verification code.',
+        },
+      }
+    }
+
+    await query('UPDATE password_reset_otps SET attempts = $1 WHERE id = $2', [nextAttempts, row.id])
+    return {
+      error: {
+        status: 400,
+        message: 'Invalid verification code. Please try again.',
+      },
+    }
+  }
+
+  return { row }
+}
+
+const forgotPassword = async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase()
+    if (!email || !EMAIL_PATTERN.test(email)) {
+      return res.status(400).json({ message: 'Enter a valid email address' })
+    }
+
+    const userResult = await query(
+      `SELECT id, full_name, email, COALESCE(is_active, TRUE) AS is_active
+       FROM users
+       WHERE LOWER(email) = LOWER($1)
+       LIMIT 1`,
+      [email],
+    )
+    const user = userResult.rows[0]
+
+    // Avoid revealing whether an email is registered or disabled.
+    if (!user || !user.is_active) {
+      return res.json({
+        message: GENERIC_OTP_SENT_MESSAGE,
+        expiresInMinutes: OTP_EXPIRY_MINUTES,
+      })
+    }
+
+    const recent = await query(
+      `SELECT created_at
+       FROM password_reset_otps
+       WHERE user_id = $1
+         AND consumed_at IS NULL
+         AND created_at > NOW() - ($2 * INTERVAL '1 second')
+       ORDER BY created_at DESC
+       LIMIT 1`,
+      [user.id, OTP_RESEND_COOLDOWN_SECONDS],
+    )
+
+    if (recent.rows[0]) {
+      return res.status(429).json({
+        message: `Please wait ${OTP_RESEND_COOLDOWN_SECONDS} seconds before requesting another code.`,
+      })
+    }
+
+    await query(
+      'UPDATE password_reset_otps SET consumed_at = NOW() WHERE user_id = $1 AND consumed_at IS NULL',
+      [user.id],
+    )
+
+    const otp = String(crypto.randomInt(100000, 1000000))
+    const otpHash = hashResetOtp(user.id, otp)
+
+    const inserted = await query(
+      `INSERT INTO password_reset_otps (user_id, email, otp_hash, expires_at)
+       VALUES ($1, $2, $3, NOW() + ($4 * INTERVAL '1 minute'))
+       RETURNING id`,
+      [user.id, user.email, otpHash, OTP_EXPIRY_MINUTES],
+    )
+
+    try {
+      const mailResult = await sendPasswordResetOtpEmail({
+        name: user.full_name,
+        email: user.email,
+        otp,
+        expiresMinutes: OTP_EXPIRY_MINUTES,
+      })
+
+      if (mailResult?.skipped) {
+        await query('UPDATE password_reset_otps SET consumed_at = NOW() WHERE id = $1', [
+          inserted.rows[0].id,
+        ])
+        return res.status(503).json({
+          message: 'Email service is currently unavailable. Please try again later or contact support.',
+        })
+      }
+    } catch (mailError) {
+      await query('UPDATE password_reset_otps SET consumed_at = NOW() WHERE id = $1', [
+        inserted.rows[0].id,
+      ])
+      throw mailError
+    }
+
+    return res.json({
+      message: GENERIC_OTP_SENT_MESSAGE,
+      expiresInMinutes: OTP_EXPIRY_MINUTES,
+    })
+  } catch (error) {
+    console.error('Forgot password error:', error.message)
+    return res.status(500).json({ message: 'Could not send verification code. Please try again.' })
+  }
+}
+
+const verifyResetOtp = async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase()
+    const otp = String(req.body.otp || '').trim()
+
+    if (!email || !EMAIL_PATTERN.test(email)) {
+      return res.status(400).json({ message: 'Enter a valid email address' })
+    }
+    if (!OTP_PATTERN.test(otp)) {
+      return res.status(400).json({ message: 'Enter the 6-digit verification code' })
+    }
+
+    const { error } = await findAndValidateResetOtp(email, otp)
+    if (error) return res.status(error.status).json({ message: error.message })
+
+    return res.json({ valid: true, message: 'Verification code confirmed.' })
+  } catch (error) {
+    console.error('Verify reset OTP error:', error.message)
+    return res.status(500).json({ message: 'Could not verify code. Please try again.' })
+  }
+}
+
+const resetPassword = async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase()
+    const otp = String(req.body.otp || '').trim()
+    const newPassword = String(req.body.newPassword || '')
+    const confirmPassword =
+      req.body.confirmPassword === undefined || req.body.confirmPassword === null
+        ? null
+        : String(req.body.confirmPassword)
+
+    if (!email || !EMAIL_PATTERN.test(email)) {
+      return res.status(400).json({ message: 'Enter a valid email address' })
+    }
+    if (!OTP_PATTERN.test(otp)) {
+      return res.status(400).json({ message: 'Enter the 6-digit verification code' })
+    }
+    if (!newPassword || newPassword.length < 6) {
+      return res.status(400).json({ message: 'New password must be at least 6 characters' })
+    }
+    if (confirmPassword !== null && newPassword !== confirmPassword) {
+      return res.status(400).json({ message: 'New password and confirm password do not match' })
+    }
+
+    const { row, error } = await findAndValidateResetOtp(email, otp)
+    if (error) return res.status(error.status).json({ message: error.message })
+
+    const passwordHash = await bcrypt.hash(newPassword, 10)
+    await query('UPDATE users SET password_hash = $1 WHERE id = $2', [passwordHash, row.user_id])
+    await query(
+      'UPDATE password_reset_otps SET consumed_at = NOW() WHERE user_id = $1 AND consumed_at IS NULL',
+      [row.user_id],
+    )
+
+    return res.json({
+      message: 'Password reset successful. You can now log in with your new password.',
+    })
+  } catch (error) {
+    console.error('Reset password error:', error.message)
+    return res.status(500).json({ message: 'Could not reset your password. Please try again.' })
+  }
+}
+
 module.exports = {
   signup,
   login,
@@ -503,4 +738,7 @@ module.exports = {
   updateProfile,
   changePassword,
   verifyInviteCode,
+  forgotPassword,
+  verifyResetOtp,
+  resetPassword,
 }
