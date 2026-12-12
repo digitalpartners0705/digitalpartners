@@ -37,6 +37,47 @@ const emptyFilters = {
   sort: 'newest',
 }
 
+const kolkataYmd = (date = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
+
+const addDaysYmd = (ymd, days) => {
+  const [year, month, day] = ymd.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10)
+}
+
+const prettyYmd = (ymd) => {
+  if (!ymd) return ''
+  const [year, month, day] = ymd.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
+
+const rangeLabel = (from, to) => {
+  if (from && to) return `${prettyYmd(from)} – ${prettyYmd(to)}`
+  if (from) return `From ${prettyYmd(from)}`
+  if (to) return `Until ${prettyYmd(to)}`
+  return ''
+}
+
+const datePresets = () => {
+  const today = kolkataYmd()
+  return [
+    { id: 'week', label: 'Last 7 days', from: addDaysYmd(today, -6), to: today },
+    { id: 'month', label: 'Last 30 days', from: addDaysYmd(today, -29), to: today },
+    { id: 'thisMonth', label: 'This month', from: `${today.slice(0, 8)}01`, to: today },
+    { id: 'all', label: 'All time', from: '', to: '' },
+  ]
+}
+
 function StatCard({ label, value, hint, tone = 'default' }) {
   const valueTone = tone === 'warning' ? 'text-amber-700' : tone === 'danger' ? 'text-rose-700' : 'text-slate-900'
   return (
@@ -86,10 +127,19 @@ function OrdersPage() {
 
   const loadStats = useCallback(() => {
     api
-      .get('/api/admin/orders/stats')
+      .get('/api/admin/orders/stats', {
+        params: {
+          paymentStatus: filters.paymentStatus,
+          source: filters.source,
+          packageName: filters.packageName,
+          search: filters.search,
+          from: filters.from,
+          to: filters.to,
+        },
+      })
       .then((response) => setStats(response.data))
       .catch(() => setStats(null))
-  }, [])
+  }, [filters.paymentStatus, filters.source, filters.packageName, filters.search, filters.from, filters.to])
 
   useEffect(() => {
     loadStats()
@@ -131,6 +181,11 @@ function OrdersPage() {
     setPage(1)
   }
 
+  const setDateRange = (from, to) => {
+    setFilters((current) => ({ ...current, from, to }))
+    setPage(1)
+  }
+
   const resetFilters = () => {
     setFilters(emptyFilters)
     setSearchDraft('')
@@ -138,6 +193,8 @@ function OrdersPage() {
   }
 
   const totals = stats?.totals
+  const presets = datePresets()
+  const selectedRange = rangeLabel(filters.from, filters.to)
   const filtersActive =
     filters.status !== 'all' ||
     filters.paymentStatus !== 'all' ||
@@ -171,12 +228,22 @@ function OrdersPage() {
         <StatCard
           label="Revenue"
           value={totals ? money(totals.gross) : '—'}
-          hint={totals ? `${money(totals.grossToday)} today` : null}
+          hint={
+            totals
+              ? selectedRange
+                ? `Paid and captured · ${selectedRange}`
+                : `${money(totals.grossToday)} today`
+              : null
+          }
         />
         <StatCard
           label="Orders"
           value={totals ? totals.orders : '—'}
-          hint={totals ? `${totals.ordersToday} today · ${totals.orders30d} in 30 days` : null}
+          hint={
+            totals
+              ? selectedRange || `${totals.ordersToday} today · ${totals.orders30d} in 30 days`
+              : null
+          }
         />
         <StatCard
           label="Paid orders"
@@ -207,6 +274,26 @@ function OrdersPage() {
       ) : null}
 
       <div className="mt-6 flex flex-wrap gap-2">
+        {presets.map((preset) => {
+          const active = filters.from === preset.from && filters.to === preset.to
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => setDateRange(preset.from, preset.to)}
+              className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition ${
+                active
+                  ? 'bg-slate-900 text-white'
+                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-brand-700'
+              }`}
+            >
+              {preset.label}
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-2">
         {statusTabs.map((tab) => {
           const active = filters.status === tab.id
             const count =
@@ -310,9 +397,10 @@ function OrdersPage() {
       {filterTotals && filtersActive && !loading ? (
         <p className="mt-4 rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-600">
           <span className="font-semibold text-slate-900">{filterTotals.orders}</span> matching{' '}
-          {filterTotals.orders === 1 ? 'order' : 'orders'} worth{' '}
-          <span className="font-semibold text-slate-900">{money(filterTotals.gross)}</span>, paying{' '}
-          <span className="font-semibold text-slate-900">{money(filterTotals.commission)}</span> in commission.
+          {filterTotals.orders === 1 ? 'order' : 'orders'}
+          {selectedRange ? ` · ${selectedRange}` : ''}. Paid revenue{' '}
+          <span className="font-semibold text-slate-900">{money(filterTotals.revenue ?? 0)}</span>, commission{' '}
+          <span className="font-semibold text-slate-900">{money(filterTotals.commission)}</span>.
         </p>
       ) : null}
 

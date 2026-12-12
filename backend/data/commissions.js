@@ -100,6 +100,21 @@ const commissionPlanFor = (packageValue) => {
   }
 }
 
+/**
+ * Commission for a sale follows the sold package, unless the direct referrer
+ * owns a lower package. In that case every upline level is paid from the
+ * direct referrer's package, and the unpaid difference stays with the company.
+ * A higher package selling a lower package still pays the sold package rates.
+ */
+const commissionBasisPackage = (soldPackageValue, directReferrerPackageValue) => {
+  const sold = resolvePackage(soldPackageValue)
+  if (!sold) return null
+
+  const referrer = resolvePackage(directReferrerPackageValue)
+  if (referrer && referrer.rank < sold.rank) return referrer
+  return sold
+}
+
 const canPurchasePackage = (currentPackageName, nextPackageName) => {
   const next = resolvePackage(nextPackageName)
   if (!next) {
@@ -128,5 +143,6 @@ module.exports = {
   resolvePackage,
   commissionForLevel,
   commissionPlanFor,
+  commissionBasisPackage,
   canPurchasePackage,
 }

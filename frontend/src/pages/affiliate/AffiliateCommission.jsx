@@ -145,8 +145,7 @@ function AffiliateCommission() {
       )}
 
       <p className="mt-6 max-w-2xl text-xs leading-5 text-slate-500">
-        Amounts come from the Digital Vidhya marketing plan and apply on every package purchase in your chain.
-        An upline only earns if they own a package. Empty levels are retained by the company.
+        Amounts come from the Digital Vidhya marketing plan. If the direct referrer owns a lower package than the one purchased, all three levels on that sale are paid from the direct referrer’s package. The unpaid difference stays with the company. A higher package selling a lower package still pays the sold package rates. An upline only earns if they own a package. Empty levels are retained by the company.
       </p>
     </div>
   )

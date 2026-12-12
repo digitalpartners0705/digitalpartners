@@ -1,5 +1,5 @@
 const { query } = require('../config/db')
-const { MAX_LEVEL, commissionForLevel, resolvePackage } = require('../data/commissions')
+const { MAX_LEVEL, commissionBasisPackage, commissionForLevel, resolvePackage } = require('../data/commissions')
 
 /**
  * One purchase pays up to three levels of the buyer's referral chain:
@@ -7,10 +7,22 @@ const { MAX_LEVEL, commissionForLevel, resolvePackage } = require('../data/commi
  *
  * An upline only earns if they own a package. A skipped upline does not shift the
  * levels down, so the company retains that share.
+ *
+ * If the direct referrer owns a lower package than the one sold, every level is
+ * paid from that referrer's package. The unpaid difference stays with the company.
  */
-const creditCommission = async ({ sponsorId, buyerId, packageName, country, level, orderId = null }) => {
-  const commission = commissionForLevel(packageName, level)
-  if (!commission || !sponsorId || !buyerId || sponsorId === buyerId) return null
+const creditCommission = async ({
+  sponsorId,
+  buyerId,
+  packageName,
+  basisPackageName,
+  country,
+  level,
+  orderId = null,
+}) => {
+  const sold = resolvePackage(packageName)
+  const commission = commissionForLevel(basisPackageName || packageName, level)
+  if (!sold || !commission || !sponsorId || !buyerId || sponsorId === buyerId) return null
 
   try {
     const result = await query(
@@ -24,7 +36,7 @@ const creditCommission = async ({ sponsorId, buyerId, packageName, country, leve
         sponsorId,
         buyerId,
         commission.amount,
-        commission.packageName,
+        sold.name,
         commission.incomeType,
         commission.commissionPercent,
         commission.netAmount,
@@ -61,6 +73,16 @@ const creditUplineCommissions = async ({
 
   // Admin can assign a sponsor for this sale when the buyer has no referrer.
   let uplineId = sponsorId || buyerRow.referred_by
+  let basisPackageName = resolvePackage(packageName)?.name || packageName
+
+  if (uplineId) {
+    const direct = await query(
+      `SELECT knowledge_package FROM users WHERE id = $1`,
+      [uplineId],
+    )
+    const basis = commissionBasisPackage(packageName, direct.rows[0]?.knowledge_package)
+    if (basis) basisPackageName = basis.name
+  }
 
   for (let level = 1; level <= MAX_LEVEL && uplineId; level += 1) {
     if (visited.has(uplineId)) break
@@ -78,6 +100,7 @@ const creditUplineCommissions = async ({
         sponsorId: uplineRow.id,
         buyerId: buyerRow.id,
         packageName,
+        basisPackageName,
         country: saleCountry,
         level,
         orderId,

@@ -23,7 +23,13 @@ const trimmed = (value) => String(value ?? '').trim()
 
 const isUuid = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmed(value))
 
-const buildFilters = (reqQuery) => {
+// Revenue is money actually collected. Pending, failed, and cancelled orders stay out.
+const EARNED_ORDER_SQL = `(
+  (o.status = 'paid' OR o.payment_status = 'captured')
+  AND o.status NOT IN ('cancelled', 'failed')
+)`
+
+const buildFilters = (reqQuery, options = {}) => {
   const params = []
   const clauses = []
 
@@ -33,7 +39,7 @@ const buildFilters = (reqQuery) => {
   }
 
   const status = trimmed(reqQuery.status).toLowerCase()
-  if (status && status !== 'all' && ORDER_STATUSES.includes(status)) {
+  if (!options.ignoreStatus && status && status !== 'all' && ORDER_STATUSES.includes(status)) {
     push('o.status = $#', status)
   }
 
@@ -102,10 +108,12 @@ const listOrders = async (req, res) => {
     const totals = await query(
       `SELECT
          COUNT(*)::int AS count,
+         COUNT(*) FILTER (WHERE ${EARNED_ORDER_SQL})::int AS paid_count,
          COALESCE(SUM(o.gross_amount), 0) AS gross,
-         COALESCE(SUM(o.net_amount), 0) AS net,
-         COALESCE(SUM(o.gst_amount), 0) AS gst,
-         COALESCE(SUM(o.commission_total), 0) AS commission
+         COALESCE(SUM(o.gross_amount) FILTER (WHERE ${EARNED_ORDER_SQL}), 0) AS revenue,
+         COALESCE(SUM(o.net_amount) FILTER (WHERE ${EARNED_ORDER_SQL}), 0) AS net,
+         COALESCE(SUM(o.gst_amount) FILTER (WHERE ${EARNED_ORDER_SQL}), 0) AS gst,
+         COALESCE(SUM(o.commission_total) FILTER (WHERE ${EARNED_ORDER_SQL}), 0) AS commission
        FROM orders o
        ${where}`,
       params,
@@ -134,7 +142,9 @@ const listOrders = async (req, res) => {
       totalPages: Math.max(1, Math.ceil(summary.count / pageSize)),
       totals: {
         orders: summary.count,
+        paidOrders: summary.paid_count,
         gross: Number(summary.gross),
+        revenue: Number(summary.revenue),
         net: Number(summary.net),
         gst: Number(summary.gst),
         commission: Number(summary.commission),
@@ -146,37 +156,45 @@ const listOrders = async (req, res) => {
   }
 }
 
-const getOrderStats = async (_req, res) => {
+const getOrderStats = async (req, res) => {
   try {
+    const { where, params } = buildFilters(req.query, { ignoreStatus: true })
+
     const overall = await query(
       `SELECT
          COUNT(*)::int AS orders,
-         COUNT(*) FILTER (WHERE status = 'paid')::int AS paid_orders,
-         COUNT(*) FILTER (WHERE status = 'pending')::int AS pending_orders,
-         COUNT(*) FILTER (WHERE payment_status = 'captured')::int AS captured_orders,
-         COALESCE(SUM(gross_amount), 0) AS gross,
-         COALESCE(SUM(net_amount), 0) AS net,
-         COALESCE(SUM(gst_amount), 0) AS gst,
-         COALESCE(SUM(commission_total), 0) AS commission,
-         COALESCE(SUM(gross_amount) FILTER (
-           WHERE (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date
+         COUNT(*) FILTER (WHERE o.status = 'paid')::int AS paid_orders,
+         COUNT(*) FILTER (WHERE o.status = 'pending')::int AS pending_orders,
+         COUNT(*) FILTER (WHERE o.payment_status = 'captured')::int AS captured_orders,
+         COALESCE(SUM(o.gross_amount) FILTER (WHERE ${EARNED_ORDER_SQL}), 0) AS gross,
+         COALESCE(SUM(o.net_amount) FILTER (WHERE ${EARNED_ORDER_SQL}), 0) AS net,
+         COALESCE(SUM(o.gst_amount) FILTER (WHERE ${EARNED_ORDER_SQL}), 0) AS gst,
+         COALESCE(SUM(o.commission_total) FILTER (WHERE ${EARNED_ORDER_SQL}), 0) AS commission,
+         COALESCE(SUM(o.gross_amount) FILTER (
+           WHERE ${EARNED_ORDER_SQL}
+             AND (o.created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date
          ), 0) AS gross_today,
          COUNT(*) FILTER (
-           WHERE (created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date
+           WHERE (o.created_at AT TIME ZONE 'Asia/Kolkata')::date = (NOW() AT TIME ZONE 'Asia/Kolkata')::date
          )::int AS orders_today,
-         COALESCE(SUM(gross_amount) FILTER (
-           WHERE created_at >= NOW() - INTERVAL '30 days'
+         COALESCE(SUM(o.gross_amount) FILTER (
+           WHERE ${EARNED_ORDER_SQL}
+             AND o.created_at >= NOW() - INTERVAL '30 days'
          ), 0) AS gross_30d,
-         COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '30 days')::int AS orders_30d
-       FROM orders`,
+         COUNT(*) FILTER (WHERE o.created_at >= NOW() - INTERVAL '30 days')::int AS orders_30d
+       FROM orders o
+       ${where}`,
+      params,
     )
 
     const byPackage = await query(
-      `SELECT package_name,
+      `SELECT o.package_name,
               COUNT(*)::int AS orders,
-              COALESCE(SUM(gross_amount), 0) AS gross
-       FROM orders
-       GROUP BY package_name`,
+              COALESCE(SUM(o.gross_amount) FILTER (WHERE ${EARNED_ORDER_SQL}), 0) AS gross
+       FROM orders o
+       ${where}
+       GROUP BY o.package_name`,
+      params,
     )
 
     const row = overall.rows[0]
