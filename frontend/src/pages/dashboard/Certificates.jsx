@@ -4,7 +4,7 @@ import CourseCover from '../../components/CourseCover'
 import { ComingSoonButton, CoursesComingSoonBanner } from '../../components/CoursesComingSoon'
 import { useAuth } from '../../context/AuthContext'
 import { useCatalog } from '../../hooks/useCatalog'
-import { canViewCourse, COURSES_COMING_SOON } from '../../utils/courses'
+import { canViewCourse, isCourseComingSoon } from '../../utils/courses'
 
 const PACKAGE_FILTERS = [
   { id: 'all', label: 'All packages' },
@@ -52,7 +52,9 @@ function Certificates() {
         Certificates are available for courses in your purchased package.
       </p>
 
-      {COURSES_COMING_SOON ? <CoursesComingSoonBanner className="mt-6" /> : null}
+      {courses.some((course) => canViewCourse(course, user) && !isCourseComingSoon(course)) ? null : (
+        <CoursesComingSoonBanner className="mt-6" />
+      )}
 
       <input
         type="search"
@@ -103,7 +105,7 @@ function Certificates() {
                 key={course.id}
                 className="flex flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-slate-200"
               >
-                <CourseCover course={course} locked={!unlocked} comingSoon={COURSES_COMING_SOON} />
+                <CourseCover course={course} locked={!unlocked} comingSoon={isCourseComingSoon(course)} />
                 <div className="flex flex-1 flex-col p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">
@@ -127,7 +129,7 @@ function Certificates() {
                       >
                         Upgrade to unlock
                       </Link>
-                    ) : COURSES_COMING_SOON ? (
+                    ) : isCourseComingSoon(course) ? (
                       <ComingSoonButton className="rounded-xl" />
                     ) : isClaimed ? (
                       <span className="inline-flex rounded-xl bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700">

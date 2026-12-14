@@ -16,6 +16,7 @@ const creditCommission = async ({
   buyerId,
   packageName,
   basisPackageName,
+  subtractBasisPackage = null,
   country,
   level,
   orderId = null,
@@ -23,6 +24,14 @@ const creditCommission = async ({
   const sold = resolvePackage(packageName)
   const commission = commissionForLevel(basisPackageName || packageName, level)
   if (!sold || !commission || !sponsorId || !buyerId || sponsorId === buyerId) return null
+
+  // On a within-window upgrade, pay only what is left after the earlier package's commission.
+  let amount = commission.amount
+  if (subtractBasisPackage) {
+    const alreadyPaid = commissionForLevel(subtractBasisPackage, level)
+    amount = Math.round((amount - (alreadyPaid ? alreadyPaid.amount : 0)) * 100) / 100
+  }
+  if (!(amount > 0)) return null
 
   try {
     const result = await query(
@@ -35,7 +44,7 @@ const creditCommission = async ({
       [
         sponsorId,
         buyerId,
-        commission.amount,
+        amount,
         sold.name,
         commission.incomeType,
         commission.commissionPercent,
@@ -57,6 +66,7 @@ const creditUplineCommissions = async ({
   country,
   orderId = null,
   sponsorId = null,
+  creditedAgainstPackage = null,
 }) => {
   if (!resolvePackage(packageName)) return []
 
@@ -74,14 +84,22 @@ const creditUplineCommissions = async ({
   // Admin can assign a sponsor for this sale when the buyer has no referrer.
   let uplineId = sponsorId || buyerRow.referred_by
   let basisPackageName = resolvePackage(packageName)?.name || packageName
+  // When this sale is a within-window upgrade, subtract the earlier package's
+  // commission so the chain only earns the top-up. The cap follows the direct referrer.
+  let subtractBasisPackage = null
 
   if (uplineId) {
     const direct = await query(
       `SELECT knowledge_package FROM users WHERE id = $1`,
       [uplineId],
     )
-    const basis = commissionBasisPackage(packageName, direct.rows[0]?.knowledge_package)
+    const referrerPackage = direct.rows[0]?.knowledge_package
+    const basis = commissionBasisPackage(packageName, referrerPackage)
     if (basis) basisPackageName = basis.name
+    if (creditedAgainstPackage) {
+      const lowerBasis = commissionBasisPackage(creditedAgainstPackage, referrerPackage)
+      if (lowerBasis) subtractBasisPackage = lowerBasis.name
+    }
   }
 
   for (let level = 1; level <= MAX_LEVEL && uplineId; level += 1) {
@@ -101,6 +119,7 @@ const creditUplineCommissions = async ({
         buyerId: buyerRow.id,
         packageName,
         basisPackageName,
+        subtractBasisPackage,
         country: saleCountry,
         level,
         orderId,

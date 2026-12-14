@@ -76,16 +76,20 @@ export const getCheckoutPackage = (nameOrId) => {
 }
 
 /** Promo / referral payable includes 18% GST. Net = payable ÷ 1.18. */
-export const priceBreakdown = (pkg, { applyPromo = true } = {}) => {
+export const priceBreakdown = (pkg, { applyPromo = true, creditAmount = 0 } = {}) => {
   const mrp = Number(pkg?.mrp ?? pkg?.price ?? 0)
   const promoPrice = Number(pkg?.price ?? mrp)
-  const payable = applyPromo ? promoPrice : mrp
-  const discount = Math.max(0, mrp - payable)
+  const base = applyPromo ? promoPrice : mrp
+  const credit = Math.max(0, Math.min(Number(creditAmount) || 0, base))
+  const payable = base - credit
+  const discount = Math.max(0, mrp - base)
   const net = Math.round(payable / (1 + GST_RATE))
   const gst = payable - net
   return {
     mrp,
     discount,
+    credit,
+    base,
     payable,
     listed: payable,
     net,

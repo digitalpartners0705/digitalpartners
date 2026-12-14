@@ -1,5 +1,5 @@
 const { query } = require('../config/db')
-const { resolvePackage } = require('../data/commissions')
+const { resolvePackage, UPGRADE_WINDOW_DAYS } = require('../data/commissions')
 
 const GST_RATE = 18
 
@@ -43,6 +43,7 @@ const ORDER_COLUMNS = [
   'commission_total',
   'notes',
   'created_by',
+  'upgrade_from_package',
   'refunded_at',
   'refund_amount',
   'refund_reason',
@@ -84,6 +85,67 @@ const buildAmounts = ({ pkg, discountAmount = 0, gstRate = GST_RATE }) => {
   }
 }
 
+/**
+ * Upgrade within the 30-day window: the buyer pays only the difference between
+ * the two promo prices. The earlier package's promo price is the credit.
+ * GST stays inclusive, so net = gross ÷ 1.18.
+ */
+const buildUpgradeAmounts = ({ pkg, fromPkg, gstRate = GST_RATE }) => {
+  const listedPrice = roundMoney(pkg.mrp != null ? pkg.mrp : pkg.listedPrice)
+  const higherPromo = roundMoney(pkg.listedPrice)
+  const credit = Math.min(roundMoney(fromPkg.listedPrice), higherPromo)
+  const grossAmount = roundMoney(higherPromo - credit)
+  const rate = Number(gstRate)
+  const netAmount = roundMoney((grossAmount * 100) / (100 + rate))
+
+  return {
+    listedPrice,
+    discountAmount: roundMoney(listedPrice - grossAmount),
+    grossAmount,
+    netAmount,
+    gstRate: rate,
+    gstAmount: roundMoney(grossAmount - netAmount),
+  }
+}
+
+/**
+ * Decides whether a buyer qualifies for difference-only upgrade pricing.
+ * Eligible when the target package ranks higher than the one they own and that
+ * package was purchased within the last UPGRADE_WINDOW_DAYS (India calendar days).
+ * The credit equals the current package's promo price.
+ */
+const findUpgradeCredit = async (userId, currentPackageName, targetPackageName) => {
+  const toPkg = resolvePackage(targetPackageName)
+  const fromPkg = resolvePackage(currentPackageName)
+  if (!userId || !toPkg || !fromPkg || fromPkg.rank >= toPkg.rank) {
+    return { eligible: false, fromPackage: null, creditAmount: 0, anchor: null }
+  }
+
+  const result = await query(
+    `SELECT COALESCE(paid_at, created_at) AS anchor,
+            (((NOW() AT TIME ZONE 'Asia/Kolkata')::date
+              - (COALESCE(paid_at, created_at) AT TIME ZONE 'Asia/Kolkata')::date) <= $3) AS within_window
+       FROM orders
+      WHERE user_id = $1 AND package_name = $2
+        AND (status = 'paid' OR payment_status = 'captured')
+      ORDER BY COALESCE(paid_at, created_at) DESC
+      LIMIT 1`,
+    [userId, fromPkg.name, UPGRADE_WINDOW_DAYS],
+  )
+
+  const row = result.rows[0]
+  if (!row || !row.within_window) {
+    return { eligible: false, fromPackage: fromPkg.name, creditAmount: 0, anchor: row?.anchor || null }
+  }
+
+  return {
+    eligible: true,
+    fromPackage: fromPkg.name,
+    creditAmount: roundMoney(fromPkg.listedPrice),
+    anchor: row.anchor,
+  }
+}
+
 const allocateOrderNumber = async () => {
   const result = await query(`SELECT nextval('order_number_seq')::bigint AS seq`)
   return `DE${String(result.rows[0].seq).padStart(6, '0')}`
@@ -120,6 +182,7 @@ const createOrder = async ({
   createdAt = null,
   buyer = null,
   sponsorId = null,
+  upgradeFromPackage = null,
 }) => {
   const pkg = resolvePackage(packageName)
   if (!pkg) return null
@@ -127,7 +190,12 @@ const createOrder = async ({
   const buyerRow = buyer || (await loadBuyer(userId))
   if (!buyerRow) return null
 
-  const amounts = buildAmounts({ pkg, discountAmount, gstRate })
+  const fromPkg = upgradeFromPackage ? resolvePackage(upgradeFromPackage) : null
+  const isUpgradeCredit = Boolean(fromPkg && fromPkg.rank < pkg.rank)
+  const amounts = isUpgradeCredit
+    ? buildUpgradeAmounts({ pkg, fromPkg, gstRate })
+    : buildAmounts({ pkg, discountAmount, gstRate })
+  const upgradeFromValue = isUpgradeCredit ? fromPkg.name : null
   const orderNumber = await allocateOrderNumber()
   const resolvedPaidAt =
     paidAt !== undefined
@@ -144,7 +212,7 @@ const createOrder = async ({
        promo_code, coupon_code, status, source,
        payment_status, payment_provider, payment_method, payment_reference, payment_order_id, paid_at,
        buyer_name, buyer_email, buyer_phone, buyer_country, buyer_state, has_gst, gst_number,
-       sponsor_id, notes, created_by, created_at, updated_at
+       sponsor_id, notes, created_by, upgrade_from_package, created_at, updated_at
      )
      VALUES (
        $1, $2, $3, $4,
@@ -152,7 +220,7 @@ const createOrder = async ({
        $11, $12, $13, $14,
        $15, $16, $17, $18, $19, $20,
        $21, $22, $23, $24, $25, $26, $27,
-       $28, $29, $30, COALESCE($31, NOW()), NOW()
+       $28, $29, $30, $31, COALESCE($32, NOW()), NOW()
      )
      RETURNING ${ORDER_RETURNING}`,
     [
@@ -186,6 +254,7 @@ const createOrder = async ({
       resolvedSponsorId,
       notes,
       createdBy,
+      upgradeFromValue,
       createdAt,
     ],
   )
@@ -244,6 +313,7 @@ const mapOrder = (row) => ({
   },
   sponsorId: row.sponsor_id,
   commissionTotal: Number(row.commission_total),
+  upgradeFromPackage: row.upgrade_from_package || null,
   notes: row.notes,
   createdBy: row.created_by,
   refundedAt: row.refunded_at,
@@ -265,6 +335,8 @@ module.exports = {
   ORDER_RETURNING,
   roundMoney,
   buildAmounts,
+  buildUpgradeAmounts,
+  findUpgradeCredit,
   createOrder,
   syncCommissionTotal,
   mapOrder,

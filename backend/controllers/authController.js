@@ -3,8 +3,8 @@ const fs = require('fs')
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 const { query, createReferralCode } = require('../config/db')
-const { PACKAGE_NAMES, canPurchasePackage } = require('../data/commissions')
-const { OFFLINE_PROVIDER, createOrder, mapOrder } = require('../services/orders')
+const { PACKAGE_NAMES, canPurchasePackage, resolvePackage } = require('../data/commissions')
+const { OFFLINE_PROVIDER, createOrder, findUpgradeCredit, mapOrder } = require('../services/orders')
 const storage = require('../services/storage')
 const { accountDisabledPayload } = require('../middleware/auth')
 const { notifySignupEmails, sendPasswordResetOtpEmail } = require('../services/mail')
@@ -37,6 +37,7 @@ const publicUser = async (row) => {
   }
 
   const pendingOrder = await loadPendingOrder(row.id)
+  const packagePurchasedAt = await loadCurrentPackageDate(row.id, row.knowledge_package)
 
   return {
     id: row.id,
@@ -60,8 +61,25 @@ const publicUser = async (row) => {
     referredByLabel,
     avatarUrl: await storage.signedGet(row.avatar_key),
     pendingOrder,
+    packagePurchasedAt,
     createdAt: row.created_at,
   }
+}
+
+// Date the buyer's current package was paid for, used for the 30-day upgrade offer.
+const loadCurrentPackageDate = async (userId, packageName) => {
+  const pkg = resolvePackage(packageName)
+  if (!pkg) return null
+  const result = await query(
+    `SELECT COALESCE(paid_at, created_at) AS anchor
+       FROM orders
+      WHERE user_id = $1 AND package_name = $2
+        AND (status = 'paid' OR payment_status = 'captured')
+      ORDER BY COALESCE(paid_at, created_at) DESC
+      LIMIT 1`,
+    [userId, pkg.name],
+  )
+  return result.rows[0]?.anchor || null
 }
 
 const loadPendingOrder = async (userId) => {
@@ -352,8 +370,16 @@ const purchasePackage = async (req, res) => {
     }
 
     const pkg = check.package
+
+    // Within 30 days of buying the current package, an upgrade costs only the difference.
+    const upgrade = row.knowledge_package
+      ? await findUpgradeCredit(row.id, row.knowledge_package, pkg.name)
+      : { eligible: false }
+
     const hasPromo = Boolean(row.referred_by || row.promo_code)
-    const discountAmount = hasPromo ? Math.max(0, Number(pkg.mrp || pkg.listedPrice) - Number(pkg.listedPrice)) : 0
+    const pricing = upgrade.eligible
+      ? { upgradeFromPackage: upgrade.fromPackage }
+      : { discountAmount: hasPromo ? Math.max(0, Number(pkg.mrp || pkg.listedPrice) - Number(pkg.listedPrice)) : 0 }
 
     // Interim checkout: record the request only. Access and commission start after admin approval.
     const order = await createOrder({
@@ -365,8 +391,8 @@ const purchasePackage = async (req, res) => {
       paymentStatus: 'pending',
       paymentProvider: OFFLINE_PROVIDER,
       paidAt: null,
-      discountAmount,
       notes: 'Placed from checkout. Collect payment by cash or UPI, then approve to start the subscription.',
+      ...pricing,
     })
     if (!order) return res.status(500).json({ message: 'Could not place the order' })
 

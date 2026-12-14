@@ -4,7 +4,7 @@ import CourseCover from '../../components/CourseCover'
 import { ComingSoonButton, CoursesComingSoonBanner } from '../../components/CoursesComingSoon'
 import { useAuth } from '../../context/AuthContext'
 import { useCatalog } from '../../hooks/useCatalog'
-import { COURSES_COMING_SOON, getEnrolledCourses } from '../../utils/courses'
+import { getEnrolledCourses, isCourseComingSoon } from '../../utils/courses'
 
 function MyCourses() {
   const { user } = useAuth()
@@ -27,6 +27,8 @@ function MyCourses() {
 
   const featured = results[0]
   const library = results.slice(1)
+  const hasLiveCourse = enrolled.some((course) => !isCourseComingSoon(course))
+  const featuredSoon = featured ? isCourseComingSoon(featured) : false
   const lessonCount = enrolled.reduce((sum, course) => sum + Number(course.lessons || 0), 0)
   const hourCount = enrolled.reduce((sum, course) => sum + Number(course.hours || 0), 0)
 
@@ -37,9 +39,9 @@ function MyCourses() {
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-600">Your library</p>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">My courses</h1>
           <p className="mt-2 max-w-xl text-slate-500">
-            {COURSES_COMING_SOON
-              ? 'Courses in your package are listed here. Videos will unlock when content goes live.'
-              : 'Courses included in your access. Pick one up and keep going.'}
+            {hasLiveCourse
+              ? 'Courses included in your access. Pick one up and keep going.'
+              : 'Courses in your package are listed here. Videos will unlock when content goes live.'}
           </p>
         </div>
         <label className="relative block w-full lg:max-w-xs">
@@ -60,7 +62,7 @@ function MyCourses() {
         </label>
       </div>
 
-      {COURSES_COMING_SOON ? <CoursesComingSoonBanner className="mt-6" /> : null}
+      {hasLiveCourse ? null : <CoursesComingSoonBanner className="mt-6" />}
 
       {!loading && !error && enrolled.length > 0 ? (
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -110,12 +112,12 @@ function MyCourses() {
         <article className="mt-8 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
           <div className="relative min-h-52 bg-slate-100 lg:min-h-full">
             <div className="lg:absolute lg:inset-0">
-              <CourseCover course={featured} fill comingSoon={COURSES_COMING_SOON} />
+              <CourseCover course={featured} fill comingSoon={featuredSoon} />
             </div>
           </div>
           <div className="flex flex-col justify-center px-6 py-7 sm:px-8">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-600">
-              {COURSES_COMING_SOON ? 'In your package' : 'Continue learning'}
+              {featuredSoon ? 'In your package' : 'Continue learning'}
             </p>
             <span className="mt-4 w-fit rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">
               {featured.tag}
@@ -127,14 +129,14 @@ function MyCourses() {
               <span className="rounded-lg bg-slate-50 px-2.5 py-1 ring-1 ring-slate-100">{featured.lessons} lessons</span>
               <span className="rounded-lg bg-slate-50 px-2.5 py-1 ring-1 ring-slate-100">{featured.hours} hours</span>
               <span className="rounded-lg bg-gold-400/15 px-2.5 py-1 text-[#8f5f08] ring-1 ring-gold-400/25">
-                {COURSES_COMING_SOON
+                {featuredSoon
                   ? 'Coming soon'
                   : featured.progress > 0
                     ? `${featured.progress}% complete`
                     : 'Ready to start'}
               </span>
             </div>
-            {COURSES_COMING_SOON ? (
+            {featuredSoon ? (
               <div className="mt-6 max-w-xs">
                 <ComingSoonButton />
               </div>
@@ -157,7 +159,7 @@ function MyCourses() {
               key={course.id}
               className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:ring-1 hover:ring-sky-200"
             >
-              <CourseCover course={course} comingSoon={COURSES_COMING_SOON} />
+              <CourseCover course={course} comingSoon={isCourseComingSoon(course)} />
               <div className="flex flex-1 flex-col p-4">
                 <span className="w-fit rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
                   {course.tag}
@@ -168,7 +170,7 @@ function MyCourses() {
                 <p className="mt-3 text-xs text-slate-500">
                   {course.lessons} lessons · {course.hours} hours
                 </p>
-                {COURSES_COMING_SOON ? (
+                {isCourseComingSoon(course) ? (
                   <div className="mt-3">
                     <ComingSoonButton />
                   </div>

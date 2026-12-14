@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { CoursesComingSoonPanel } from '../../components/CoursesComingSoon'
 import { useAuth } from '../../context/AuthContext'
 import { getCourse, getPlayUrl, recordWatchTime } from '../../services/courses'
-import { canViewCourse, COURSES_COMING_SOON } from '../../utils/courses'
+import { canViewCourse, isCourseComingSoon } from '../../utils/courses'
 
 function CourseWatch() {
   const { courseId } = useParams()
@@ -17,11 +17,6 @@ function CourseWatch() {
   const watchRef = useRef({ lastTime: null, pending: 0 })
 
   useEffect(() => {
-    if (COURSES_COMING_SOON) {
-      setStatus('coming-soon')
-      return undefined
-    }
-
     let cancelled = false
     setStatus('loading')
     setCourse(null)
@@ -33,6 +28,10 @@ function CourseWatch() {
         if (cancelled) return
         if (!canViewCourse(data.course, user)) {
           setStatus('locked')
+          return
+        }
+        if (isCourseComingSoon(data.course)) {
+          setStatus('coming-soon')
           return
         }
         setCourse(data.course)
@@ -172,8 +171,10 @@ function CourseWatch() {
                 ref={videoRef}
                 className="h-full w-full bg-black"
                 controls
+                controlsList="nodownload"
                 playsInline
                 src={playUrl}
+                onContextMenu={(event) => event.preventDefault()}
               >
                 Your browser does not support video playback.
               </video>

@@ -317,6 +317,9 @@ const initOrderTables = async () => {
   await query(`CREATE INDEX IF NOT EXISTS orders_package_idx ON orders (package_name)`)
   await query(`CREATE INDEX IF NOT EXISTS orders_sponsor_idx ON orders (sponsor_id)`)
 
+  // Set when a buyer upgrades within the 30-day window; the upline earns only the remaining commission.
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS upgrade_from_package TEXT`)
+
   await query(`ALTER TABLE affiliate_earnings ADD COLUMN IF NOT EXISTS order_id UUID REFERENCES orders(id) ON DELETE SET NULL`)
   await query(`ALTER TABLE affiliate_earnings ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'credited'`)
   await query(`ALTER TABLE affiliate_earnings ADD COLUMN IF NOT EXISTS reversed_at TIMESTAMPTZ`)

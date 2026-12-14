@@ -154,7 +154,15 @@ function AffiliateTrainings() {
         <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#171b27]">
           <div className="relative aspect-video max-h-[28rem] w-full bg-[#07090e]">
             {playUrl ? (
-              <video key={video.id} className="h-full w-full bg-black object-contain" controls playsInline src={playUrl} />
+              <video
+                key={video.id}
+                className="h-full w-full bg-black object-contain"
+                controls
+                controlsList="nodownload"
+                playsInline
+                src={playUrl}
+                onContextMenu={(event) => event.preventDefault()}
+              />
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgba(45,212,191,0.18),transparent_58%)] px-6 text-center">
                 <span className="flex h-16 w-16 items-center justify-center rounded-full bg-teal-300 text-slate-900">

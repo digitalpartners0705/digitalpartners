@@ -464,6 +464,7 @@ const createManualOrder = async (req, res) => {
         country: buyer.country,
         orderId: order.id,
         sponsorId: assignedSponsorId || null,
+        creditedAgainstPackage: order.upgrade_from_package || null,
       })
       order.commission_total = await syncCommissionTotal(order.id)
     }
@@ -533,6 +534,7 @@ const recordPayment = async (req, res) => {
         packageName: order.package_name,
         country: order.buyer_country,
         orderId: order.id,
+        creditedAgainstPackage: order.upgrade_from_package || null,
       })
       order.commission_total = await syncCommissionTotal(order.id)
     }
@@ -732,6 +734,7 @@ const approveOrderRequest = async (req, res) => {
         packageName: order.package_name,
         country: order.buyer_country || buyer.country,
         orderId: order.id,
+        creditedAgainstPackage: order.upgrade_from_package || null,
       })
       order.commission_total = await syncCommissionTotal(order.id)
     } catch (error) {

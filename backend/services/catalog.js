@@ -1,4 +1,5 @@
 const { query } = require('../config/db')
+const { resolvePackage } = require('../data/commissions')
 const storage = require('./storage')
 
 const COURSE_SELECT = `
@@ -107,10 +108,10 @@ const listLessons = async (courseId) => {
 }
 
 const canViewCourse = (course, user) => {
-  const userPackage = String(user?.knowledgePackage || '').trim()
-  const coursePackage = String(course?.packageName || '').trim()
+  const userPackage = resolvePackage(user?.knowledgePackage)
+  const coursePackage = resolvePackage(course?.packageName)
   if (!userPackage || !coursePackage) return false
-  return coursePackage === userPackage
+  return userPackage.rank >= coursePackage.rank
 }
 
 const listCategories = async () => {

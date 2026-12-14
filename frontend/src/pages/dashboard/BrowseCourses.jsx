@@ -4,7 +4,7 @@ import CourseCover from '../../components/CourseCover'
 import { ComingSoonButton, CoursesComingSoonBanner } from '../../components/CoursesComingSoon'
 import { useAuth } from '../../context/AuthContext'
 import { useCatalog } from '../../hooks/useCatalog'
-import { canViewCourse, COURSES_COMING_SOON } from '../../utils/courses'
+import { canViewCourse, isCourseComingSoon } from '../../utils/courses'
 
 function BrowseCourses() {
   const { user } = useAuth()
@@ -43,7 +43,9 @@ function BrowseCourses() {
       <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">Browse courses</h1>
       <p className="mt-1 text-slate-500">Explore the full Digital Vidhya catalog.</p>
 
-      {COURSES_COMING_SOON ? <CoursesComingSoonBanner className="mt-6" /> : null}
+      {courses.some((course) => canViewCourse(course, user) && !isCourseComingSoon(course)) ? null : (
+        <CoursesComingSoonBanner className="mt-6" />
+      )}
 
       <label className="relative mt-6 block w-full max-w-md">
         <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-500">
@@ -111,7 +113,7 @@ function BrowseCourses() {
                 key={course.id}
                 className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80 transition hover:-translate-y-0.5 hover:ring-sky-200 hover:shadow-md"
               >
-                <CourseCover course={course} locked={!unlocked} comingSoon={COURSES_COMING_SOON} />
+                <CourseCover course={course} locked={!unlocked} comingSoon={isCourseComingSoon(course)} />
                 <div className="flex flex-1 flex-col p-5">
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <span className="w-fit rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700">
@@ -142,7 +144,7 @@ function BrowseCourses() {
                         </svg>
                         Upgrade to unlock
                       </Link>
-                    ) : COURSES_COMING_SOON ? (
+                    ) : isCourseComingSoon(course) ? (
                       <ComingSoonButton />
                     ) : (
                       <Link

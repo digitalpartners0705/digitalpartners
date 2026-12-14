@@ -5,8 +5,37 @@ import {
   CHECKOUT_PACKAGES,
   PACKAGE_RANK,
   formatRupees,
+  getCheckoutPackage,
 } from '../../data/checkoutPackages'
 import { purchasePackage } from '../../services/api'
+
+const UPGRADE_WINDOW_DAYS = 30
+
+// India calendar date (YYYY-MM-DD) so the window matches the server's Asia/Kolkata check.
+const istDay = (value) => {
+  const date = value ? new Date(value) : new Date()
+  if (Number.isNaN(date.getTime())) return null
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
+}
+
+const daysBetween = (fromYmd, toYmd) =>
+  Math.round((Date.parse(`${toYmd}T00:00:00Z`) - Date.parse(`${fromYmd}T00:00:00Z`)) / 86400000)
+
+// Within the window, an upgrade costs the higher promo price minus the current package price.
+const upgradeCreditFor = (currentPackage, purchasedAt) => {
+  const current = getCheckoutPackage(currentPackage)
+  const purchasedDay = istDay(purchasedAt)
+  const today = istDay()
+  if (!current || !purchasedDay || !today) return 0
+  const elapsed = daysBetween(purchasedDay, today)
+  if (elapsed < 0 || elapsed > UPGRADE_WINDOW_DAYS) return 0
+  return Number(current.price) || 0
+}
 
 const accentStyles = {
   sky: {
@@ -49,6 +78,7 @@ function Upgrade() {
   const currentPackage = user?.knowledgePackage || null
   const currentRank = PACKAGE_RANK[currentPackage] || 0
   const applyPromo = Boolean(user?.referredBy || user?.promoCode)
+  const upgradeCredit = upgradeCreditFor(currentPackage, user?.packagePurchasedAt)
   const [checkoutPkg, setCheckoutPkg] = useState(null)
   const [receivedOrder, setReceivedOrder] = useState(null)
   const [paying, setPaying] = useState(false)
@@ -101,6 +131,9 @@ function Upgrade() {
           const isLower = (PACKAGE_RANK[pkg.name] || 0) <= currentRank
           const disabled = isCurrent || isLower || paying || hasPendingOrder
           const highlighted = pkg.accent === 'gold'
+          const isUpgradeTarget = (PACKAGE_RANK[pkg.name] || 0) > currentRank
+          const cardCredit = isUpgradeTarget ? Math.min(upgradeCredit, pkg.price) : 0
+          const upgradePayable = pkg.price - cardCredit
 
           return (
             <article
@@ -119,7 +152,15 @@ function Upgrade() {
               </div>
               <p className="mt-2 min-h-[2.75rem] text-sm leading-6 text-slate-400">{pkg.tagline}</p>
 
-              {applyPromo ? (
+              {cardCredit > 0 ? (
+                <div className="mt-5">
+                  <p className="text-sm text-slate-500 line-through">{formatRupees(pkg.price)}</p>
+                  <p className={`text-4xl font-extrabold ${styles.price}`}>{formatRupees(upgradePayable)}</p>
+                  <p className="mt-1 text-xs font-medium text-emerald-300">
+                    30-day upgrade price · {formatRupees(cardCredit)} credit applied
+                  </p>
+                </div>
+              ) : applyPromo ? (
                 <div className="mt-5">
                   <p className="text-sm text-slate-500 line-through">{formatRupees(pkg.mrp)}</p>
                   <p className={`text-4xl font-extrabold ${styles.price}`}>{formatRupees(pkg.price)}</p>
@@ -162,6 +203,11 @@ function Upgrade() {
           error={error}
           received={receivedOrder}
           applyPromo={applyPromo}
+          creditAmount={
+            (PACKAGE_RANK[checkoutPkg.name] || 0) > currentRank
+              ? Math.min(upgradeCredit, checkoutPkg.price)
+              : 0
+          }
           onClose={() => {
             if (!paying) {
               setCheckoutPkg(null)

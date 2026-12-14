@@ -314,7 +314,7 @@ function CourseEditor() {
                 </div>
               </Field>
               <p className="rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-600">
-                Every course must belong to one package. Learners only unlock courses in the package they purchased.
+                Every course must belong to one package. A learner unlocks that package and every lower one.
               </p>
             </div>
           </Panel>

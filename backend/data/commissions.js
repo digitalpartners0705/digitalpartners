@@ -50,6 +50,10 @@ const INCOME_LEVELS = [
 
 const MAX_LEVEL = INCOME_LEVELS.length
 
+// A buyer who upgrades within this many days of buying their current package
+// pays only the price difference, and the upline earns only the remaining commission.
+const UPGRADE_WINDOW_DAYS = 30
+
 const PACKAGE_BY_ID = Object.fromEntries(
   Object.entries(PACKAGES).map(([name, pkg]) => [pkg.id, { name, ...pkg }]),
 )
@@ -140,6 +144,7 @@ module.exports = {
   PACKAGE_NAMES,
   INCOME_LEVELS,
   MAX_LEVEL,
+  UPGRADE_WINDOW_DAYS,
   resolvePackage,
   commissionForLevel,
   commissionPlanFor,

@@ -1,8 +1,11 @@
 import { useEffect, useMemo } from 'react'
 import { formatRupees, priceBreakdown } from '../data/checkoutPackages'
 
-function CheckoutModal({ pkg, onClose, onPay, paying, error = '', received = null, applyPromo = true }) {
-  const breakdown = useMemo(() => priceBreakdown(pkg, { applyPromo }), [pkg, applyPromo])
+function CheckoutModal({ pkg, onClose, onPay, paying, error = '', received = null, applyPromo = true, creditAmount = 0 }) {
+  const breakdown = useMemo(
+    () => priceBreakdown(pkg, { applyPromo, creditAmount }),
+    [pkg, applyPromo, creditAmount],
+  )
 
   useEffect(() => {
     const onKey = (event) => {
@@ -85,6 +88,12 @@ function CheckoutModal({ pkg, onClose, onPay, paying, error = '', received = nul
                   <div className="flex items-center justify-between gap-3">
                     <dt className="text-emerald-300">Promo / referral discount</dt>
                     <dd className="font-semibold text-emerald-300">−{formatRupees(breakdown.discount)}</dd>
+                  </div>
+                ) : null}
+                {breakdown.credit > 0 ? (
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-emerald-300">Upgrade credit (within 30 days)</dt>
+                    <dd className="font-semibold text-emerald-300">−{formatRupees(breakdown.credit)}</dd>
                   </div>
                 ) : null}
                 <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-3">
