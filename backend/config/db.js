@@ -262,6 +262,23 @@ const initAffiliateTables = async () => {
   `)
   await query(`CREATE INDEX IF NOT EXISTS referrer_changes_user_idx ON referrer_changes (user_id, created_at DESC)`)
   await query(`CREATE INDEX IF NOT EXISTS referrer_changes_created_at_idx ON referrer_changes (created_at DESC)`)
+
+  // Admin audit trail when a person's login email is replaced.
+  await query(`
+    CREATE TABLE IF NOT EXISTS email_changes (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      old_email TEXT NOT NULL,
+      new_email TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `)
+  await query(`ALTER TABLE email_changes ADD COLUMN IF NOT EXISTS old_phone TEXT`)
+  await query(`ALTER TABLE email_changes ADD COLUMN IF NOT EXISTS new_phone TEXT`)
+  await query(`CREATE INDEX IF NOT EXISTS email_changes_user_idx ON email_changes (user_id, created_at DESC)`)
+  await query(`CREATE INDEX IF NOT EXISTS email_changes_created_at_idx ON email_changes (created_at DESC)`)
 }
 
 const initOrderTables = async () => {

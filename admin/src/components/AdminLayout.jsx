@@ -111,6 +111,15 @@ function NavIcon({ name }) {
     )
   }
 
+  if (name === 'email') {
+    return (
+      <svg {...common}>
+        <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
+      </svg>
+    )
+  }
+
   if (name === 'referrer') {
     return (
       <svg {...common}>
@@ -173,6 +182,7 @@ function pageCrumb(pathname) {
   if (pathname.startsWith('/leaderboard-visibility')) return 'Leaderboard visibility'
   if (pathname.startsWith('/users')) return 'Users'
   if (pathname.startsWith('/external-earnings')) return 'External earnings'
+  if (pathname.startsWith('/change-email')) return 'Email and phone'
   if (pathname.startsWith('/change-referrer')) return 'Change referrer'
   if (pathname.startsWith('/courses')) return 'Courses'
   return 'Admin'

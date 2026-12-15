@@ -546,6 +546,7 @@ const findAndValidateResetOtp = async (email, otp) => {
      FROM password_reset_otps o
      JOIN users u ON u.id = o.user_id
      WHERE LOWER(o.email) = LOWER($1)
+       AND LOWER(u.email) = LOWER(o.email)
        AND o.consumed_at IS NULL
        AND o.expires_at > NOW()
        AND COALESCE(u.is_active, TRUE) = TRUE

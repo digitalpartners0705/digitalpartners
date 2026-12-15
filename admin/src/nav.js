@@ -22,6 +22,7 @@ export const adminNav = [
       { to: '/users', label: 'Users', icon: 'users' },
       { to: '/external-earnings', label: 'External earnings', icon: 'external' },
       { to: '/change-referrer', label: 'Change referrer', icon: 'referrer' },
+      { to: '/change-email', label: 'Email & phone', icon: 'email' },
     ],
   },
   {

@@ -85,6 +85,7 @@ const {
   listReferrerChanges,
   changeReferrer,
 } = require('../controllers/adminReferrerController')
+const { listEmailChanges, changeEmail } = require('../controllers/adminEmailController')
 const { requireAdmin } = require('../middleware/auth')
 
 const router = express.Router()
@@ -175,5 +176,8 @@ router.get('/referrer-changes', listReferrerChanges)
 router.get('/referrer-changes/affiliates', searchReferrerAffiliates)
 router.get('/referrer-changes/:userId', getAffiliateReferrer)
 router.post('/referrer-changes', changeReferrer)
+
+router.get('/email-changes', listEmailChanges)
+router.post('/email-changes', changeEmail)
 
 module.exports = router

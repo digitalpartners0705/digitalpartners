@@ -19,6 +19,7 @@ import AffiliateHistory from './pages/AffiliateHistory'
 import LeaderboardVisibilityPage from './pages/LeaderboardVisibilityPage'
 import UsersPage from './pages/UsersPage'
 import ExternalEarningsPage from './pages/ExternalEarningsPage'
+import ChangeEmailPage from './pages/ChangeEmailPage'
 import ChangeReferrerPage from './pages/ChangeReferrerPage'
 import Login from './pages/Login'
 import { getToken } from './services/api'
@@ -64,6 +65,7 @@ function App() {
         <Route path="users" element={<UsersPage />} />
         <Route path="external-earnings" element={<ExternalEarningsPage />} />
         <Route path="change-referrer" element={<ChangeReferrerPage />} />
+        <Route path="change-email" element={<ChangeEmailPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
