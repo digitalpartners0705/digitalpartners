@@ -1,19 +1,5 @@
 import { Link } from 'react-router-dom'
 
-export function CoursesComingSoonBanner({ className = '' }) {
-  return (
-    <div
-      className={`rounded-2xl border border-amber-200/80 bg-gradient-to-r from-[#fff8e8] via-white to-sky-50 px-5 py-4 shadow-sm ${className}`}
-    >
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#c48a09]">Coming soon</p>
-      <p className="mt-1 text-sm font-semibold text-slate-900">Course videos are being prepared</p>
-      <p className="mt-1 text-sm leading-6 text-slate-600">
-        Your package access is ready. Lesson videos will appear here as soon as they are published.
-      </p>
-    </div>
-  )
-}
-
 export function ComingSoonButton({ className = '' }) {
   return (
     <span

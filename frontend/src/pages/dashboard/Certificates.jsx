@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import CourseCover from '../../components/CourseCover'
-import { ComingSoonButton, CoursesComingSoonBanner } from '../../components/CoursesComingSoon'
+import { ComingSoonButton } from '../../components/CoursesComingSoon'
 import { useAuth } from '../../context/AuthContext'
 import { useCatalog } from '../../hooks/useCatalog'
 import { canViewCourse, isCourseComingSoon } from '../../utils/courses'
@@ -51,10 +51,6 @@ function Certificates() {
       <p className="mt-1 text-slate-500">
         Certificates are available for courses in your purchased package.
       </p>
-
-      {courses.some((course) => canViewCourse(course, user) && !isCourseComingSoon(course)) ? null : (
-        <CoursesComingSoonBanner className="mt-6" />
-      )}
 
       <input
         type="search"

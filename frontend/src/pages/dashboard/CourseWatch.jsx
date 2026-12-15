@@ -1,20 +1,71 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { CoursesComingSoonPanel } from '../../components/CoursesComingSoon'
 import { useAuth } from '../../context/AuthContext'
 import { getCourse, getPlayUrl, recordWatchTime } from '../../services/courses'
 import { canViewCourse, isCourseComingSoon } from '../../utils/courses'
 
+const positionKey = (lessonId) => `de_watch_pos_${lessonId}`
+
+const readSavedPosition = (lessonId) => {
+  if (!lessonId) return 0
+  try {
+    const stored = Number(localStorage.getItem(positionKey(lessonId)))
+    return Number.isFinite(stored) && stored > 1 ? stored : 0
+  } catch {
+    return 0
+  }
+}
+
+const writeSavedPosition = (lessonId, seconds) => {
+  if (!lessonId || !Number.isFinite(seconds) || seconds < 1) return
+  try {
+    localStorage.setItem(positionKey(lessonId), String(Math.floor(seconds)))
+  } catch {
+    // Private browsing can block storage. Playback still continues.
+  }
+}
+
+const clearSavedPosition = (lessonId) => {
+  if (!lessonId) return
+  try {
+    localStorage.removeItem(positionKey(lessonId))
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
 function CourseWatch() {
   const { courseId } = useParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { user } = useAuth()
   const [course, setCourse] = useState(null)
   const [videos, setVideos] = useState([])
   const [status, setStatus] = useState('loading')
   const [activeId, setActiveId] = useState(null)
   const [playUrl, setPlayUrl] = useState('')
-  const videoRef = useRef(null)
   const watchRef = useRef({ lastTime: null, pending: 0 })
+  const positionRef = useRef({})
+  const courseIdRef = useRef(courseId)
+  const activeIdRef = useRef(activeId)
+  const packageRef = useRef(user?.knowledgePackage || '')
+  const lessonParamRef = useRef(searchParams.get('lesson') || '')
+  const lastPositionWriteRef = useRef(0)
+  courseIdRef.current = courseId
+  activeIdRef.current = activeId
+  packageRef.current = user?.knowledgePackage || ''
+  lessonParamRef.current = searchParams.get('lesson') || ''
+
+  const flushWatch = (keepalive = false) => {
+    const pending = Math.floor(watchRef.current.pending)
+    const slug = courseIdRef.current
+    const lessonId = activeIdRef.current
+    if (pending < 1 || !slug || !lessonId) return
+    watchRef.current.pending -= pending
+    recordWatchTime(slug, lessonId, pending, { keepalive }).catch(() => {
+      if (!keepalive) watchRef.current.pending += pending
+    })
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -22,11 +73,13 @@ function CourseWatch() {
     setCourse(null)
     setVideos([])
     setActiveId(null)
+    setPlayUrl('')
 
     getCourse(courseId)
       .then((data) => {
         if (cancelled) return
-        if (!canViewCourse(data.course, user)) {
+        const viewer = { knowledgePackage: packageRef.current }
+        if (!canViewCourse(data.course, viewer)) {
           setStatus('locked')
           return
         }
@@ -34,9 +87,15 @@ function CourseWatch() {
           setStatus('coming-soon')
           return
         }
+        const lessons = data.lessons || []
+        const requested = lessonParamRef.current
         setCourse(data.course)
-        setVideos(data.lessons || [])
-        setActiveId(data.lessons?.[0]?.id || null)
+        setVideos(lessons)
+        setActiveId((current) => {
+          if (requested && lessons.some((lesson) => lesson.id === requested)) return requested
+          if (current && lessons.some((lesson) => lesson.id === current)) return current
+          return lessons[0]?.id || null
+        })
         setStatus('ready')
       })
       .catch((error) => {
@@ -47,10 +106,25 @@ function CourseWatch() {
     return () => {
       cancelled = true
     }
-  }, [courseId, user])
+  }, [courseId])
 
   useEffect(() => {
-    if (status !== 'ready' || !activeId) return undefined
+    if (!course || status === 'loading') return
+    if (!canViewCourse(course, { knowledgePackage: packageRef.current })) {
+      setStatus('locked')
+    }
+  }, [user?.knowledgePackage, course, status])
+
+  useEffect(() => {
+    if (status !== 'ready' || !activeId) return
+    if (searchParams.get('lesson') === activeId) return
+    const next = new URLSearchParams(searchParams)
+    next.set('lesson', activeId)
+    setSearchParams(next, { replace: true })
+  }, [status, activeId, searchParams, setSearchParams])
+
+  useEffect(() => {
+    if (!activeId) return undefined
     let cancelled = false
     setPlayUrl('')
 
@@ -65,61 +139,80 @@ function CourseWatch() {
     return () => {
       cancelled = true
     }
-  }, [activeId, courseId, status])
+  }, [activeId, courseId])
 
   useEffect(() => {
     watchRef.current = { lastTime: null, pending: 0 }
   }, [activeId])
 
+  const rememberPosition = (lessonId, seconds) => {
+    if (!lessonId || !Number.isFinite(seconds)) return
+    positionRef.current[lessonId] = seconds
+    writeSavedPosition(lessonId, seconds)
+  }
+
   useEffect(() => {
-    const flush = (keepalive = false) => {
-      const pending = Math.floor(watchRef.current.pending)
-      if (pending < 1 || !courseId || !activeId) return
-      watchRef.current.pending -= pending
-      recordWatchTime(courseId, activeId, pending, { keepalive }).catch(() => {
-        if (!keepalive) watchRef.current.pending += pending
-      })
+    const onHide = () => {
+      rememberPosition(activeIdRef.current, positionRef.current[activeIdRef.current])
+      flushWatch(true)
     }
-
-    const onTime = () => {
-      const video = videoRef.current
-      if (!video || video.paused || video.seeking) return
-      const now = video.currentTime
-      const last = watchRef.current.lastTime
-      watchRef.current.lastTime = now
-      if (last == null) return
-      const delta = now - last
-      if (delta > 0 && delta < 2) {
-        watchRef.current.pending += delta
-      }
-      if (watchRef.current.pending >= 10) flush(false)
-    }
-
-    const onSeeking = () => {
-      watchRef.current.lastTime = videoRef.current?.currentTime ?? null
-    }
-
-    const onLeave = () => flush(true)
-    const video = videoRef.current
-    if (video) {
-      video.addEventListener('timeupdate', onTime)
-      video.addEventListener('seeking', onSeeking)
-      video.addEventListener('pause', onLeave)
-      video.addEventListener('ended', onLeave)
-    }
-    window.addEventListener('pagehide', onLeave)
-
+    window.addEventListener('pagehide', onHide)
+    window.addEventListener('beforeunload', onHide)
     return () => {
-      if (video) {
-        video.removeEventListener('timeupdate', onTime)
-        video.removeEventListener('seeking', onSeeking)
-        video.removeEventListener('pause', onLeave)
-        video.removeEventListener('ended', onLeave)
-      }
-      window.removeEventListener('pagehide', onLeave)
-      flush(true)
+      window.removeEventListener('pagehide', onHide)
+      window.removeEventListener('beforeunload', onHide)
+      onHide()
     }
-  }, [activeId, courseId, playUrl])
+  }, [courseId])
+
+  const onTimeUpdate = (event) => {
+    const video = event.currentTarget
+    if (!video || video.paused || video.seeking) return
+    const lessonId = activeIdRef.current
+    if (lessonId) positionRef.current[lessonId] = video.currentTime
+    const now = video.currentTime
+    const last = watchRef.current.lastTime
+    watchRef.current.lastTime = now
+    if (last == null) return
+    const delta = now - last
+    if (delta > 0 && delta < 2) watchRef.current.pending += delta
+    if (watchRef.current.pending >= 10) flushWatch(false)
+    const clock = Date.now()
+    if (lessonId && clock - lastPositionWriteRef.current > 2000) {
+      lastPositionWriteRef.current = clock
+      writeSavedPosition(lessonId, now)
+    }
+  }
+
+  const onSeeking = (event) => {
+    const video = event.currentTarget
+    watchRef.current.lastTime = video?.currentTime ?? null
+    rememberPosition(activeIdRef.current, video?.currentTime)
+  }
+
+  const onLoaded = (event) => {
+    const video = event.currentTarget
+    const lessonId = activeIdRef.current
+    const saved = Math.max(Number(positionRef.current[lessonId]) || 0, readSavedPosition(lessonId))
+    const duration = Number(video.duration) || 0
+    if (saved > 1 && video.currentTime < 1 && (!duration || saved < duration - 5)) {
+      video.currentTime = saved
+    }
+  }
+
+  const onPause = (event) => {
+    rememberPosition(activeIdRef.current, event.currentTarget?.currentTime)
+    flushWatch(true)
+  }
+
+  const onEnded = () => {
+    const lessonId = activeIdRef.current
+    if (lessonId) {
+      positionRef.current[lessonId] = 0
+      clearSavedPosition(lessonId)
+    }
+    flushWatch(true)
+  }
 
   if (status === 'coming-soon') {
     return <CoursesComingSoonPanel title="This course is coming soon" />
@@ -137,7 +230,7 @@ function CourseWatch() {
     return <p className="text-sm text-red-600">Could not load this course.</p>
   }
 
-  const activeVideo = videos.find((video) => video.id === activeId) || videos[0]
+  const activeVideo = videos.find((video) => video.id === activeId) || (!activeId ? videos[0] : null)
   const certificateTo = `/dashboard/certificates?course=${encodeURIComponent(course.id)}`
 
   return (
@@ -168,12 +261,16 @@ function CourseWatch() {
             {playUrl ? (
               <video
                 key={activeVideo?.id}
-                ref={videoRef}
                 className="h-full w-full bg-black"
                 controls
                 controlsList="nodownload"
                 playsInline
                 src={playUrl}
+                onTimeUpdate={onTimeUpdate}
+                onSeeking={onSeeking}
+                onLoadedData={onLoaded}
+                onPause={onPause}
+                onEnded={onEnded}
                 onContextMenu={(event) => event.preventDefault()}
               >
                 Your browser does not support video playback.

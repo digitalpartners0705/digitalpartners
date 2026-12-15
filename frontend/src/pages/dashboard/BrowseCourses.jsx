@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CourseCover from '../../components/CourseCover'
-import { ComingSoonButton, CoursesComingSoonBanner } from '../../components/CoursesComingSoon'
+import { ComingSoonButton } from '../../components/CoursesComingSoon'
 import { useAuth } from '../../context/AuthContext'
 import { useCatalog } from '../../hooks/useCatalog'
 import { canViewCourse, isCourseComingSoon } from '../../utils/courses'
@@ -42,10 +42,6 @@ function BrowseCourses() {
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-600">Catalog</p>
       <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">Browse courses</h1>
       <p className="mt-1 text-slate-500">Explore the full Digital Vidhya catalog.</p>
-
-      {courses.some((course) => canViewCourse(course, user) && !isCourseComingSoon(course)) ? null : (
-        <CoursesComingSoonBanner className="mt-6" />
-      )}
 
       <label className="relative mt-6 block w-full max-w-md">
         <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-500">

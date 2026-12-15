@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CourseCover from '../../components/CourseCover'
-import { CoursesComingSoonBanner } from '../../components/CoursesComingSoon'
 import { useAuth } from '../../context/AuthContext'
 import { useCatalog } from '../../hooks/useCatalog'
 import { getLearningStats } from '../../services/courses'
@@ -54,9 +53,7 @@ function DashboardHome() {
             Welcome, <span className="text-sky-600">{displayName}</span>
           </h1>
           <p className="mt-2 max-w-lg text-slate-500">
-            {continueCourse
-              ? 'Pick up where you left off and keep building your skills.'
-              : 'Your account is ready. Course videos are coming soon — explore your package meanwhile.'}
+            Pick up where you left off and keep building your skills.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -80,12 +77,14 @@ function DashboardHome() {
             {continueCourse ? 'Today’s focus' : 'Status'}
           </p>
           <p className="relative mt-2 text-lg font-semibold">
-            {continueCourse ? continueCourse.title : 'Course videos coming soon'}
+            {continueCourse ? continueCourse.title : loading ? 'Loading your courses' : 'Explore a new course'}
           </p>
           <p className="relative mt-2 text-sm text-slate-300">
             {continueCourse
               ? `${continueCourse.progress}% complete · keep the streak going`
-              : 'Your package access is saved. Lessons will appear here when published.'}
+              : loading
+                ? 'Your courses will appear in a moment.'
+                : 'Find a path that matches your goal'}
           </p>
           {continueCourse ? (
             <div className="relative mt-5 h-1.5 overflow-hidden rounded-full bg-white/10">
@@ -97,8 +96,6 @@ function DashboardHome() {
           ) : null}
         </div>
       </section>
-
-      {continueCourse ? null : <CoursesComingSoonBanner />}
 
       <div className="grid gap-4 sm:grid-cols-3">
         {[
@@ -138,7 +135,7 @@ function DashboardHome() {
       <section>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-bold text-slate-900">
-            {continueCourse ? 'Recommended for you' : 'Courses in your path'}
+            Recommended for you
           </h2>
           <Link to="/dashboard/browse" className="text-sm font-semibold text-sky-600 hover:text-sky-700">
             View all

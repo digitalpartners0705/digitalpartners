@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CourseCover from '../../components/CourseCover'
-import { ComingSoonButton, CoursesComingSoonBanner } from '../../components/CoursesComingSoon'
+import { ComingSoonButton } from '../../components/CoursesComingSoon'
 import { useAuth } from '../../context/AuthContext'
 import { useCatalog } from '../../hooks/useCatalog'
 import { getEnrolledCourses, isCourseComingSoon } from '../../utils/courses'
@@ -27,7 +27,6 @@ function MyCourses() {
 
   const featured = results[0]
   const library = results.slice(1)
-  const hasLiveCourse = enrolled.some((course) => !isCourseComingSoon(course))
   const featuredSoon = featured ? isCourseComingSoon(featured) : false
   const lessonCount = enrolled.reduce((sum, course) => sum + Number(course.lessons || 0), 0)
   const hourCount = enrolled.reduce((sum, course) => sum + Number(course.hours || 0), 0)
@@ -39,9 +38,7 @@ function MyCourses() {
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-600">Your library</p>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">My courses</h1>
           <p className="mt-2 max-w-xl text-slate-500">
-            {hasLiveCourse
-              ? 'Courses included in your access. Pick one up and keep going.'
-              : 'Courses in your package are listed here. Videos will unlock when content goes live.'}
+            Courses included in your access. Pick one up and keep going.
           </p>
         </div>
         <label className="relative block w-full lg:max-w-xs">
@@ -61,8 +58,6 @@ function MyCourses() {
           />
         </label>
       </div>
-
-      {hasLiveCourse ? null : <CoursesComingSoonBanner className="mt-6" />}
 
       {!loading && !error && enrolled.length > 0 ? (
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
