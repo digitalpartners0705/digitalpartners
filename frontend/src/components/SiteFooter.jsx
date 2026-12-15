@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { SOCIALS as SOCIAL_PAGES } from '../data/community'
+import { PACKAGES, packagePath } from '../data/packages'
 
 const QUICK_LINKS = [
   { label: 'Home', to: '/' },
@@ -8,11 +9,10 @@ const QUICK_LINKS = [
   { label: 'Contact', to: '/contact' },
 ]
 
-const PACKAGE_LINKS = [
-  { label: 'Social Expert', to: '/packages/social-expert' },
-  { label: 'Ads & Creative Expert', to: '/packages/ads-expert' },
-  { label: 'AI & Business Expert', to: '/packages/ai-premium-expert' },
-]
+const PACKAGE_LINKS = PACKAGES.map((pkg) => ({
+  label: pkg.name,
+  to: packagePath(pkg.id),
+}))
 
 const SOCIALS = SOCIAL_PAGES.map((social) => ({ id: social.id, label: social.name, href: social.href }))
 

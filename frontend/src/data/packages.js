@@ -1,5 +1,44 @@
 export const PACKAGES = [
   {
+    id: 'communication-expert',
+    name: 'Communication Expert',
+    shortLabel: 'SPEAK',
+    price: 6999,
+    badge: null,
+    theme: 'rose',
+    headline: 'Build confidence in speaking and expressing your ideas clearly.',
+    description:
+      'A starter pack for people who want to speak with clarity and confidence. Practice how you introduce an idea, hold a conversation, and present without freezing — with simple workflows you can use the same day.',
+    stats: [
+      { label: 'Courses', value: '—', icon: 'book' },
+      { label: 'Learning hours', value: '—', icon: 'clock' },
+      { label: 'Learners', value: 'New', icon: 'users' },
+    ],
+    modules: [
+      { title: 'Confident Speaking', short: 'SPEAK', subtitle: 'Voice, pace and presence' },
+      { title: 'Clear Expression', short: 'EXPRESS', subtitle: 'Say the idea in plain words' },
+      { title: 'Everyday Conversations', short: 'TALK', subtitle: 'Listen, respond and stay clear' },
+      { title: 'Presentation Basics', short: 'PRESENT', subtitle: 'Structure a short talk' },
+    ],
+    inclusions: [
+      'Speaking and clear-expression practice',
+      'Everyday conversation and presentation workflows',
+      'Community access & peer support',
+      'Completion certificate',
+      'Affiliate earning eligibility',
+    ],
+    whoFor: [
+      'Beginners who want to speak with more confidence',
+      'Anyone who wants their ideas understood the first time',
+      'Learners building a foundation before content and ads',
+    ],
+    outcomes: [
+      'A calmer way to speak in everyday situations',
+      'Clearer explanations of your ideas',
+      'A simple structure for short presentations',
+    ],
+  },
+  {
     id: 'social-expert',
     name: 'Social Expert',
     shortLabel: 'SOCIAL',

@@ -1,4 +1,9 @@
-export const KNOWLEDGE_PACKAGES = ['Social Expert', 'Ads & Creative Expert', 'AI & Business Expert']
+export const KNOWLEDGE_PACKAGES = [
+  'Communication Expert',
+  'Social Expert',
+  'Ads & Creative Expert',
+  'AI & Business Expert',
+]
 
 export const VALID_PROMO_CODES = {
   WELCOME10: 'Promo discount unlocked',

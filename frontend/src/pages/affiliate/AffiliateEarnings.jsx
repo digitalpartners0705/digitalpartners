@@ -11,7 +11,7 @@ const RANGES = [
   { id: 'all', label: 'All time' },
 ]
 
-const PACKAGE_NAMES = ['Social Expert', 'Ads & Creative Expert', 'AI & Business Expert']
+const PACKAGE_NAMES = ['Communication Expert', 'Social Expert', 'Ads & Creative Expert', 'AI & Business Expert']
 
 const EMPTY_LEVELS = [
   { incomeType: 'active', level: 1, label: 'Active', sales: 0, amount: 0 },
@@ -53,6 +53,7 @@ const LEVEL_META = {
 const isExternalRow = (row) => row.source === 'external' || row.incomeType === 'external'
 
 const PACKAGE_TONE = {
+  'Communication Expert': 'bg-rose-400',
   'Social Expert': 'bg-sky-400',
   'Ads Expert': 'bg-amber-400',
   'Ads & Creative Expert': 'bg-amber-400',

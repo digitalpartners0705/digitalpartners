@@ -12,6 +12,11 @@ const CATEGORIES = [
 
 const PACKAGES = [
   {
+    slug: 'communication-expert',
+    name: 'Communication Expert',
+    summary: 'Speaking, clear expression, and presentation courses',
+  },
+  {
     slug: 'social-expert',
     name: 'Social Expert',
     summary: 'Social media, content, and personal branding courses',

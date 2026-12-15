@@ -12,6 +12,14 @@ const heroStats = [
 
 const knowledgePackages = [
   {
+    id: 'communication-expert',
+    name: 'Communication Expert',
+    shortLabel: 'SPEAK',
+    description: 'Build confidence in speaking and expressing your ideas clearly.',
+    price: 6999,
+    theme: 'rose',
+  },
+  {
     id: 'social-expert',
     name: 'Social Expert',
     shortLabel: 'SOCIAL',
@@ -242,6 +250,13 @@ function BuyNowButton({ onClick, dark }) {
 }
 
 const packageThemes = {
+  rose: {
+    card: 'bg-[#f4d6dc] text-[#3a1520]',
+    muted: 'text-[#6d3142]',
+    spine: '#9f3048',
+    label: '#f5c14a',
+    buttonDark: true,
+  },
   ink: {
     card: 'bg-[#0b3d38] text-white',
     muted: 'text-white/75',
@@ -641,7 +656,7 @@ function Home() {
             </div>
           </div>
 
-          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-5">
             {knowledgePackages.map((pkg, index) => {
               const theme = packageThemes[pkg.theme]
               const lightText = pkg.theme === 'ink'
@@ -664,7 +679,7 @@ function Home() {
                   />
                   <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.2),transparent_52%)] opacity-0 transition duration-500 group-hover:opacity-100 group-focus-within:opacity-100" aria-hidden="true" />
                   <div className="relative z-10 flex items-start justify-between gap-3">
-                    <h3 className="font-[Plus_Jakarta_Sans,Inter,sans-serif] text-2xl font-extrabold tracking-tight sm:text-3xl">
+                    <h3 className="font-[Plus_Jakarta_Sans,Inter,sans-serif] text-2xl font-extrabold leading-tight tracking-tight">
                       {pkg.name}
                     </h3>
                     {pkg.badge ? (

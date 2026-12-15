@@ -38,6 +38,13 @@ const upgradeCreditFor = (currentPackage, purchasedAt) => {
 }
 
 const accentStyles = {
+  rose: {
+    ring: 'ring-rose-400/30',
+    chip: 'bg-rose-500/15 text-rose-300',
+    price: 'text-rose-300',
+    check: 'text-rose-300',
+    button: 'border border-rose-400/60 bg-rose-500/10 text-white hover:bg-rose-500/20',
+  },
   sky: {
     ring: 'ring-sky-400/30',
     chip: 'bg-sky-500/15 text-sky-300',
@@ -124,7 +131,7 @@ function Upgrade() {
         <p className="rounded-xl border border-red-300/50 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
       ) : null}
 
-      <section className="grid gap-6 lg:grid-cols-3">
+      <section className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {CHECKOUT_PACKAGES.map((pkg) => {
           const styles = accentStyles[pkg.accent]
           const isCurrent = currentPackage === pkg.name

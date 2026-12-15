@@ -8,6 +8,7 @@ import { canViewCourse, isCourseComingSoon } from '../../utils/courses'
 
 const PACKAGE_FILTERS = [
   { id: 'all', label: 'All packages' },
+  { id: 'Communication Expert', label: 'Communication Expert' },
   { id: 'Social Expert', label: 'Social Expert' },
   { id: 'Ads & Creative Expert', label: 'Ads & Creative Expert' },
   { id: 'AI & Business Expert', label: 'AI & Business Expert' },

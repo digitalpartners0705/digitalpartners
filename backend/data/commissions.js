@@ -1,9 +1,22 @@
 /**
  * Promo prices include 18% GST. Net amount = promo price ÷ 1.18.
  * One sale pays three levels up the referral chain and nothing beyond that.
- * Only percents are configured — rupee commissions are calculated from net × percent.
+ * Only percents are configured — rupee commissions are calculated from the
+ * commission base × percent. That base is the GST net, except Communication
+ * Expert, whose company base is ₹2,459 rather than ₹2,999 ÷ 1.18.
  */
 const PACKAGES = {
+  'Communication Expert': {
+    id: 'communication-expert',
+    mrp: 6999,
+    listedPrice: 2999,
+    netAmount: 2541.53,
+    commissionBase: 2459,
+    activePercent: (1200 / 2459) * 100,
+    passivePercent: (250 / 2459) * 100,
+    secondPercent: (100 / 2459) * 100,
+    rank: 1,
+  },
   'Social Expert': {
     id: 'social-expert',
     mrp: 9999,
@@ -12,7 +25,7 @@ const PACKAGES = {
     activePercent: 50.58,
     passivePercent: 10.12,
     secondPercent: 4.21,
-    rank: 1,
+    rank: 2,
   },
   'Ads & Creative Expert': {
     id: 'ads-expert',
@@ -22,7 +35,7 @@ const PACKAGES = {
     activePercent: 59.0,
     passivePercent: 9.44,
     secondPercent: 3.93,
-    rank: 2,
+    rank: 3,
   },
   'AI & Business Expert': {
     id: 'ai-premium-expert',
@@ -32,7 +45,7 @@ const PACKAGES = {
     activePercent: 64.37,
     passivePercent: 9.65,
     secondPercent: 4.02,
-    rank: 3,
+    rank: 4,
   },
 }
 
@@ -77,16 +90,17 @@ const commissionForLevel = (packageValue, level) => {
   if (!pkg || !config) return null
 
   const percent = pkg[config.percentKey]
+  const base = pkg.commissionBase != null ? pkg.commissionBase : pkg.netAmount
   return {
     packageName: pkg.name,
     packageId: pkg.id,
     mrp: pkg.mrp,
     listedPrice: pkg.listedPrice,
-    netAmount: pkg.netAmount,
+    netAmount: base,
     level: config.level,
     incomeType: config.incomeType,
     commissionPercent: percent,
-    amount: roundMoney((pkg.netAmount * percent) / 100),
+    amount: roundMoney((base * percent) / 100),
     rank: pkg.rank,
   }
 }
@@ -100,6 +114,7 @@ const commissionPlanFor = (packageValue) => {
     mrp: pkg.mrp,
     listedPrice: pkg.listedPrice,
     netAmount: pkg.netAmount,
+    commissionBase: pkg.commissionBase ?? null,
     levels: INCOME_LEVELS.map((config) => commissionForLevel(pkg.name, config.level)),
   }
 }
@@ -122,7 +137,7 @@ const commissionBasisPackage = (soldPackageValue, directReferrerPackageValue) =>
 const canPurchasePackage = (currentPackageName, nextPackageName) => {
   const next = resolvePackage(nextPackageName)
   if (!next) {
-    return { ok: false, message: 'Choose Social Expert, Ads & Creative Expert, or AI & Business Expert' }
+    return { ok: false, message: 'Choose Communication Expert, Social Expert, Ads & Creative Expert, or AI & Business Expert' }
   }
 
   const current = resolvePackage(currentPackageName)

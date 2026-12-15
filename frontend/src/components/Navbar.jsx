@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { KNOWLEDGE_PACKAGES } from '../data/signupOptions'
-import { PACKAGE_SLUGS } from '../utils/referral'
+import { PACKAGES, packagePath } from '../data/packages'
 
 const links = [
   { label: 'Home', to: '/', hash: '#home' },
@@ -11,9 +10,9 @@ const links = [
   { label: 'Contact', to: '/contact' },
 ]
 
-const packageLinks = KNOWLEDGE_PACKAGES.map((name) => ({
-  label: name,
-  to: `/packages/${PACKAGE_SLUGS[name]}`,
+const packageLinks = PACKAGES.map((pkg) => ({
+  label: pkg.name,
+  to: packagePath(pkg.id),
 }))
 
 function Logo() {
@@ -173,7 +172,7 @@ function Navbar() {
                   {packagesOpen ? (
                     <div
                       role="menu"
-                      className="absolute left-1/2 top-full z-50 mt-4 w-60 -translate-x-1/2 overflow-hidden rounded-2xl border border-white/10 bg-ink-950/95 p-2 shadow-[0_20px_44px_rgba(0,0,0,0.5)] backdrop-blur-xl"
+                      className="absolute left-1/2 top-full z-50 mt-4 w-64 -translate-x-1/2 overflow-hidden rounded-2xl border border-white/10 bg-ink-950/95 p-2 shadow-[0_20px_44px_rgba(0,0,0,0.5)] backdrop-blur-xl"
                     >
                       {packageLinks.map((item) => (
                         <Link

@@ -11,6 +11,14 @@ const TABS = [
 
 const PACKAGES = [
   {
+    id: 'communication-expert',
+    name: 'Communication Expert',
+    short: 'Speak',
+    price: 2999,
+    accent: 'rose',
+    tagline: 'Speaking and clear expression',
+  },
+  {
     id: 'social-expert',
     name: 'Social Expert',
     short: 'Social',
@@ -39,6 +47,15 @@ const PACKAGES = [
 const COUNTRIES = ['India', 'United Arab Emirates', 'United States', 'United Kingdom', 'Singapore', 'Canada']
 
 const ACCENT = {
+  rose: {
+    glow: 'from-rose-500/20 via-rose-500/5 to-transparent',
+    ring: 'ring-rose-400/25',
+    price: 'text-rose-200',
+    priceBg: 'bg-rose-400/10 ring-rose-400/30',
+    mark: 'from-rose-300 to-rose-500',
+    soft: 'hover:border-rose-400/45',
+    ready: 'bg-rose-300 text-slate-900 hover:bg-rose-200',
+  },
   sky: {
     glow: 'from-sky-500/20 via-sky-500/5 to-transparent',
     ring: 'ring-sky-400/25',
@@ -187,7 +204,7 @@ function LinkGeneratorPanel({ refCode, origin, generalLink }) {
           </p>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {PACKAGES.map((pkg) => {
             const styles = ACCENT[pkg.accent]
             const country = countries[pkg.id]

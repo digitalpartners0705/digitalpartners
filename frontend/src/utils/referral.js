@@ -1,12 +1,14 @@
 const STORAGE_KEY = 'de_referral'
 
 const PACKAGE_BY_ID = {
+  'communication-expert': 'Communication Expert',
   'social-expert': 'Social Expert',
   'ads-expert': 'Ads & Creative Expert',
   'ai-premium-expert': 'AI & Business Expert',
 }
 
 export const PACKAGE_SLUGS = {
+  'Communication Expert': 'communication-expert',
   'Social Expert': 'social-expert',
   'Ads Expert': 'ads-expert',
   'Ads & Creative Expert': 'ads-expert',

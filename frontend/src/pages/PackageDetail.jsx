@@ -23,6 +23,15 @@ const shortLabel = (title) => {
 }
 
 const themeStyles = {
+  rose: {
+    underline: 'bg-[#c45c74]',
+    button: 'bg-[#6d2438] text-white hover:bg-[#581c2d]',
+    spine: '#e7a0b0',
+    label: '#f5c14a',
+    chip: 'bg-[#c45c74]/15 text-[#f3c2cd] ring-[#c45c74]/40',
+    glow: 'rgba(196,92,116,0.28)',
+    badge: 'bg-[#6d2438] text-white',
+  },
   teal: {
     underline: 'bg-[#1a9b84]',
     button: 'bg-[#0b3d38] text-white hover:bg-[#0a342f]',
@@ -162,9 +171,10 @@ function PackageDetail() {
         if (cancelled) return
         setCourses(data.courses || [])
       })
-      .catch(() => {
+      .catch((error) => {
         if (cancelled) return
         setCourses([])
+        if (error?.response?.status === 404) return
         setCoursesError('Could not load courses for this package.')
       })
       .finally(() => {
@@ -370,7 +380,7 @@ function PackageDetail() {
 
           <div className="mt-14">
             <h2 className="text-xl font-bold text-[#10203c]">Compare other packages</h2>
-            <div className="mt-5 grid gap-4 md:grid-cols-2">
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {otherPackages.map((item) => (
                 <Link
                   key={item.id}

@@ -436,6 +436,9 @@ function SignupForm({ onSwitchToLogin, onSuccess, defaults = {} }) {
                 className={`${selectClass} disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-600`}
               >
                 <option value="">Choose a package</option>
+                {form.knowledgePackage && !KNOWLEDGE_PACKAGES.includes(form.knowledgePackage) ? (
+                  <option value={form.knowledgePackage}>{form.knowledgePackage}</option>
+                ) : null}
                 {KNOWLEDGE_PACKAGES.map((item) => (
                   <option key={item} value={item}>
                     {item}

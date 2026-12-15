@@ -93,6 +93,7 @@ const linkKit = async (req, res) => {
         name,
         listedPrice: plan.listedPrice,
         netAmount: plan.netAmount,
+        commissionBase: plan.commissionBase,
         levels: plan.levels.map((level) => ({
           level: level.level,
           incomeType: level.incomeType,

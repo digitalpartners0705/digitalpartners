@@ -3,7 +3,7 @@ import AuthModal from '../components/AuthModal'
 import Navbar from '../components/Navbar'
 import SiteFooter from '../components/SiteFooter'
 import { useAuth } from '../context/AuthContext'
-import { KNOWLEDGE_PACKAGES } from '../data/signupOptions'
+import { PACKAGES } from '../data/packages'
 
 const values = [
   {
@@ -70,13 +70,13 @@ function About() {
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
               Choose a focused path based on where you want to grow next.
             </p>
-            <ul className="mt-6 grid gap-3 sm:grid-cols-3">
-              {KNOWLEDGE_PACKAGES.map((name) => (
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {PACKAGES.map((pkg) => (
                 <li
-                  key={name}
+                  key={pkg.id}
                   className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-gold-300"
                 >
-                  {name}
+                  {pkg.name}
                 </li>
               ))}
             </ul>

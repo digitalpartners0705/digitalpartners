@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react'
 import { getAffiliateCommissionPlan } from '../../services/api'
 
 const PACKAGE_ACCENT = {
+  'communication-expert': {
+    glow: 'from-rose-500/20 via-rose-500/5 to-transparent',
+    ring: 'ring-rose-400/25',
+    price: 'text-rose-200',
+    priceBg: 'bg-rose-400/10 ring-rose-400/30',
+  },
   'social-expert': {
     glow: 'from-sky-500/20 via-sky-500/5 to-transparent',
     ring: 'ring-sky-400/25',
@@ -102,7 +108,7 @@ function AffiliateCommission() {
       {loading ? (
         <p className="mt-8 text-sm text-slate-400">Loading commission plan…</p>
       ) : (
-        <div className="mt-6 grid gap-5 lg:grid-cols-3">
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {packages.map((pkg) => {
             const accent = PACKAGE_ACCENT[pkg.id] || PACKAGE_ACCENT['social-expert']
 
@@ -120,7 +126,11 @@ function AffiliateCommission() {
                     <p className={`mt-1 text-3xl font-extrabold tracking-tight ${accent.price}`}>
                       {rupees(pkg.listedPrice)}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">Net after GST · {rupees(pkg.netAmount)}</p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {pkg.commissionBase
+                        ? `Commission base · ${rupees(pkg.commissionBase)}`
+                        : `Net after GST · ${rupees(pkg.netAmount)}`}
+                    </p>
                   </div>
 
                   <dl className="mt-5 space-y-3">

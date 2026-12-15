@@ -1,5 +1,21 @@
 export const CHECKOUT_PACKAGES = [
   {
+    id: 'communication-expert',
+    name: 'Communication Expert',
+    tagline: 'Build confidence in speaking and expressing your ideas clearly.',
+    mrp: 6999,
+    price: 2999,
+    accent: 'rose',
+    badge: null,
+    features: [
+      'Speaking and clear-expression practice',
+      'Everyday conversation and presentation workflows',
+      'Community access & peer support',
+      'Completion certificate',
+      'Affiliate earning eligibility',
+    ],
+  },
+  {
     id: 'social-expert',
     name: 'Social Expert',
     tagline: 'Start your journey and build a strong social foundation.',
@@ -51,11 +67,12 @@ export const CHECKOUT_PACKAGES = [
 ]
 
 export const PACKAGE_RANK = {
-  'Social Expert': 1,
-  'Ads Expert': 2,
-  'Ads & Creative Expert': 2,
-  'AI Premium Expert': 3,
-  'AI & Business Expert': 3,
+  'Communication Expert': 1,
+  'Social Expert': 2,
+  'Ads Expert': 3,
+  'Ads & Creative Expert': 3,
+  'AI Premium Expert': 4,
+  'AI & Business Expert': 4,
 }
 
 export const GST_RATE = 0.18

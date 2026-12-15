@@ -3,12 +3,21 @@ import { useMemo, useState } from 'react'
 const FEATURED = {
   id: 'partner-kit',
   title: 'Partner kit',
-  text: 'One file for the first conversation: the offer, the three packages, and how a referral joins.',
+  text: 'One file for the first conversation: the offer, the four packages, and how a referral joins.',
   fileName: 'digital-vidhya-partner-kit.txt',
   keywords: 'partner kit brief overview starter',
 }
 
 const DOCUMENTS = [
+  {
+    id: 'communication-expert',
+    title: 'Communication Expert brochure',
+    cover: 'Communication',
+    kind: 'Brochure',
+    bar: '#fb7185',
+    glow: 'rgba(251,113,133,0.45)',
+    summary: 'Confident speaking, clear expression, and short presentations.',
+  },
   {
     id: 'social-expert',
     title: 'Social Expert brochure',

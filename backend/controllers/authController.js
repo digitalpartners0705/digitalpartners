@@ -200,7 +200,7 @@ const signup = async (req, res) => {
     const { resolvePackage } = require('../data/commissions')
     if (knowledgePackage && !resolvePackage(knowledgePackage)) {
       return res.status(400).json({
-        message: 'Choose Social Expert, Ads & Creative Expert, or AI & Business Expert',
+        message: 'Choose Communication Expert, Social Expert, Ads & Creative Expert, or AI & Business Expert',
       })
     }
 

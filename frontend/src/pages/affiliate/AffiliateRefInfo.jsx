@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext'
 import { getAffiliateRefInfo } from '../../services/api'
 
 const PACKAGE_TONE = {
+  'Communication Expert': 'bg-rose-400/15 text-rose-200',
   'Social Expert': 'bg-violet-400/15 text-violet-200',
   'Ads Expert': 'bg-sky-400/15 text-sky-200',
   'Ads & Creative Expert': 'bg-sky-400/15 text-sky-200',
@@ -10,7 +11,7 @@ const PACKAGE_TONE = {
   'AI & Business Expert': 'bg-teal-300/15 text-teal-200',
 }
 
-const FALLBACK_PACKAGES = ['Social Expert', 'Ads & Creative Expert', 'AI & Business Expert']
+const FALLBACK_PACKAGES = ['Communication Expert', 'Social Expert', 'Ads & Creative Expert', 'AI & Business Expert']
 
 function formatDay(value) {
   if (!value) return '—'
