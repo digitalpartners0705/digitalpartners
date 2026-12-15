@@ -70,6 +70,7 @@ const { listKycSubmissions } = require('../controllers/adminKycController')
 const {
   listLeaderboardVisibility,
   updateLeaderboardVisibility,
+  getAffiliateHistory,
 } = require('../controllers/adminLeaderboardController')
 const { listUsers, updateUserStatus } = require('../controllers/adminUserController')
 const {
@@ -159,6 +160,7 @@ router.delete('/achievements/:id', deleteMilestone)
 router.get('/kyc', listKycSubmissions)
 
 router.get('/leaderboard-visibility', listLeaderboardVisibility)
+router.get('/leaderboard-visibility/:userId', getAffiliateHistory)
 router.patch('/leaderboard-visibility/:userId', updateLeaderboardVisibility)
 
 router.get('/users', listUsers)

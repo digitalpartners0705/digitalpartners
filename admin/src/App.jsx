@@ -15,6 +15,7 @@ import ContactRequestsPage from './pages/ContactRequestsPage'
 import AnnouncementsPage from './pages/AnnouncementsPage'
 import AchievementsPage from './pages/AchievementsPage'
 import KycPage from './pages/KycPage'
+import AffiliateHistory from './pages/AffiliateHistory'
 import LeaderboardVisibilityPage from './pages/LeaderboardVisibilityPage'
 import UsersPage from './pages/UsersPage'
 import ExternalEarningsPage from './pages/ExternalEarningsPage'
@@ -59,6 +60,7 @@ function App() {
         <Route path="achievements" element={<AchievementsPage />} />
         <Route path="kyc" element={<KycPage />} />
         <Route path="leaderboard-visibility" element={<LeaderboardVisibilityPage />} />
+        <Route path="leaderboard-visibility/:userId" element={<AffiliateHistory />} />
         <Route path="users" element={<UsersPage />} />
         <Route path="external-earnings" element={<ExternalEarningsPage />} />
         <Route path="change-referrer" element={<ChangeReferrerPage />} />

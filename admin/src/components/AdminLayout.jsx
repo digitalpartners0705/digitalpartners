@@ -169,6 +169,7 @@ function pageCrumb(pathname) {
   if (pathname.startsWith('/announcements')) return 'Announcements'
   if (pathname.startsWith('/achievements')) return 'Achievements'
   if (pathname.startsWith('/kyc')) return 'KYC submissions'
+  if (/^\/leaderboard-visibility\/[^/]+/.test(pathname)) return 'Affiliate history'
   if (pathname.startsWith('/leaderboard-visibility')) return 'Leaderboard visibility'
   if (pathname.startsWith('/users')) return 'Users'
   if (pathname.startsWith('/external-earnings')) return 'External earnings'

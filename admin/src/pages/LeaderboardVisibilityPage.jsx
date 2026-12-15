@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { money } from '../utils/orders'
 
@@ -22,6 +23,7 @@ function StatCard({ label, value, hint, tone = 'default' }) {
 }
 
 function LeaderboardVisibilityPage() {
+  const navigate = useNavigate()
   const [affiliates, setAffiliates] = useState([])
   const [stats, setStats] = useState({ visible: 0, hidden: 0 })
   const [page, setPage] = useState(1)
@@ -110,8 +112,8 @@ function LeaderboardVisibilityPage() {
         <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Leaderboard visibility</h1>
         <p className="mt-1 text-sm text-slate-500">
           Hide specific affiliates from Weekly, Monthly, and Overall boards. Hidden people are skipped when ranks
-          are calculated. Their commissions and earnings stay unchanged. All-time earned here is platform earnings
-          only and leaves out external earnings.
+          are calculated. Their commissions and earnings stay unchanged. Click a row to open that person's full
+          history. All-time earned here is platform earnings only and leaves out external earnings.
         </p>
       </div>
 
@@ -218,7 +220,11 @@ function LeaderboardVisibilityPage() {
                 </tr>
               ) : (
                 affiliates.map((affiliate) => (
-                  <tr key={affiliate.id} className="hover:bg-slate-50/70">
+                  <tr
+                    key={affiliate.id}
+                    className="cursor-pointer hover:bg-slate-50/70"
+                    onClick={() => navigate(`/leaderboard-visibility/${affiliate.id}`)}
+                  >
                     <td className="px-5 py-4">
                       <p className="font-semibold text-slate-900">{affiliate.fullName || '—'}</p>
                       <p className="mt-0.5 text-xs text-slate-500">{affiliate.email || '—'}</p>
@@ -247,7 +253,10 @@ function LeaderboardVisibilityPage() {
                         <button
                           type="button"
                           disabled={updatingId === affiliate.id}
-                          onClick={() => setHidden(affiliate, false)}
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            setHidden(affiliate, false)
+                          }}
                           className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-60"
                         >
                           {updatingId === affiliate.id ? 'Saving…' : 'Show on board'}
@@ -256,7 +265,10 @@ function LeaderboardVisibilityPage() {
                         <button
                           type="button"
                           disabled={updatingId === affiliate.id}
-                          onClick={() => setHidden(affiliate, true)}
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            setHidden(affiliate, true)
+                          }}
                           className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 transition hover:bg-amber-100 disabled:opacity-60"
                         >
                           {updatingId === affiliate.id ? 'Saving…' : 'Hide from board'}
