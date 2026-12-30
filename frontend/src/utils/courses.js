@@ -1,7 +1,7 @@
 import { PACKAGE_RANK } from '../data/checkoutPackages'
 
 /** Courses with real lessons. Every other course stays on Coming soon. */
-const LIVE_COURSE_SLUGS = new Set(['youtube'])
+const LIVE_COURSE_SLUGS = new Set(['youtube', 'public-speaking-course', 'web-development'])
 
 export const isCourseComingSoon = (course) => {
   const slug = String(course?.id || '').trim().toLowerCase()
