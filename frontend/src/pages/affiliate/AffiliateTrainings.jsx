@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getTrainingPlayUrl, getTrainings } from '../../services/api'
+import { formatPlayerDuration } from '../../utils/videoDuration'
 
 function PlayMark({ className = 'h-6 w-6' }) {
   return (
@@ -56,6 +57,18 @@ function AffiliateTrainings() {
       cancelled = true
     }
   }, [day?.id, video?.id, video?.hasVideo])
+
+  const onMetadata = (event) => {
+    const duration = formatPlayerDuration(event.currentTarget.duration)
+    if (!duration || !video || video.durationSeconds) return
+    setDays((current) =>
+      current.map((item) =>
+        item.id === day.id
+          ? { ...item, videos: item.videos.map((entry) => (entry.id === video.id ? { ...entry, duration } : entry)) }
+          : item,
+      ),
+    )
+  }
 
   const openDay = (next) => {
     setDayId(next.id)
@@ -161,6 +174,7 @@ function AffiliateTrainings() {
                 controlsList="nodownload"
                 playsInline
                 src={playUrl}
+                onLoadedMetadata={onMetadata}
                 onContextMenu={(event) => event.preventDefault()}
               />
             ) : (
@@ -187,7 +201,9 @@ function AffiliateTrainings() {
                 <h2 className="mt-1 truncate text-lg font-bold tracking-tight">{video.title}</h2>
               </div>
               <div className="flex items-center gap-2">
-                <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-300">{video.duration}</span>
+                {video.duration ? (
+                  <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-slate-300">{video.duration}</span>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => openVideo(-1)}
@@ -249,9 +265,11 @@ function AffiliateTrainings() {
                           {item.hasVideo ? 'Ready to play' : 'No video yet'}
                         </span>
                       </span>
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${selected ? 'bg-teal-300/20 text-teal-100' : 'bg-white/5 text-slate-400'}`}>
-                        {item.duration}
-                      </span>
+                      {item.duration ? (
+                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${selected ? 'bg-teal-300/20 text-teal-100' : 'bg-white/5 text-slate-400'}`}>
+                          {item.duration}
+                        </span>
+                      ) : null}
                     </button>
                   </li>
                 )

@@ -1,6 +1,8 @@
 const fs = require('fs')
 const { query } = require('../config/db')
 const storage = require('../services/storage')
+const { formatDuration } = require('../services/catalog')
+const { resolveDuration } = require('../services/videoDuration')
 
 const VIDEO_TYPES = new Set(['video/mp4', 'video/webm', 'video/quicktime'])
 
@@ -10,21 +12,18 @@ const safeFileName = (fileName) =>
     .replace(/-+/g, '-')
     .slice(-80)
 
-const formatDuration = (seconds) => {
-  const total = Math.max(0, Number(seconds) || 0)
-  const minutes = Math.floor(total / 60)
-  const secs = total % 60
-  return `${minutes}:${String(secs).padStart(2, '0')}`
+const mapVideo = (row) => {
+  const hasVideo = Boolean(row.storage_key)
+  const seconds = hasVideo ? Number(row.duration_seconds) || 0 : 0
+  return {
+    id: row.id,
+    title: row.title,
+    position: row.position,
+    durationSeconds: seconds,
+    duration: seconds > 0 ? formatDuration(seconds) : '',
+    hasVideo,
+  }
 }
-
-const mapVideo = (row) => ({
-  id: row.id,
-  title: row.title,
-  position: row.position,
-  durationSeconds: row.duration_seconds,
-  duration: formatDuration(row.duration_seconds),
-  hasVideo: Boolean(row.storage_key),
-})
 
 const mapDay = (row) => ({
   id: row.id,
@@ -181,21 +180,21 @@ const createVideo = async (req, res) => {
     const title = String(req.body.title || '').trim()
     if (!title) return res.status(400).json({ message: 'Video title is required' })
 
-    const durationSeconds = Math.max(0, Number(req.body.durationSeconds) || 0)
     const storageKey = req.body.storageKey || null
     if (storageKey && !String(storageKey).startsWith(`trainings/${day.rows[0].id}/`)) {
       return res.status(400).json({ message: 'Invalid video file' })
     }
+    const duration = await resolveDuration(storageKey, req.body.durationSeconds)
 
     const position = await query(
       'SELECT COALESCE(MAX(position), -1) + 1 AS next FROM training_videos WHERE day_id = $1',
       [day.rows[0].id]
     )
     const result = await query(
-      `INSERT INTO training_videos (day_id, title, position, duration_seconds, storage_key)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO training_videos (day_id, title, position, duration_seconds, storage_key, duration_checked_key)
+       VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id, title, position, duration_seconds, storage_key`,
-      [day.rows[0].id, title, position.rows[0].next, durationSeconds, storageKey]
+      [day.rows[0].id, title, position.rows[0].next, duration.seconds, storageKey, duration.checkedKey]
     )
     return res.status(201).json({ video: mapVideo(result.rows[0]) })
   } catch (error) {
@@ -207,7 +206,7 @@ const createVideo = async (req, res) => {
 const updateVideo = async (req, res) => {
   try {
     const current = await query(
-      'SELECT id, day_id, title, duration_seconds, storage_key FROM training_videos WHERE id = $1',
+      'SELECT id, day_id, title, duration_seconds, storage_key, duration_checked_key FROM training_videos WHERE id = $1',
       [req.params.id]
     )
     const video = current.rows[0]
@@ -215,9 +214,7 @@ const updateVideo = async (req, res) => {
 
     const title = String(req.body.title || video.title).trim()
     if (!title) return res.status(400).json({ message: 'Video title is required' })
-    const durationSeconds = Object.prototype.hasOwnProperty.call(req.body, 'durationSeconds')
-      ? Math.max(0, Number(req.body.durationSeconds) || 0)
-      : video.duration_seconds
+    let duration = { seconds: video.duration_seconds, checkedKey: video.duration_checked_key }
 
     let storageKey = video.storage_key
     if (Object.prototype.hasOwnProperty.call(req.body, 'storageKey')) {
@@ -229,14 +226,15 @@ const updateVideo = async (req, res) => {
         await storage.removeObject(video.storage_key).catch(() => {})
       }
       storageKey = nextKey
+      if (nextKey !== video.storage_key) duration = await resolveDuration(nextKey, req.body.durationSeconds)
     }
 
     const result = await query(
       `UPDATE training_videos
-       SET title = $1, duration_seconds = $2, storage_key = $3, updated_at = NOW()
+       SET title = $1, duration_seconds = $2, storage_key = $3, duration_checked_key = $5, updated_at = NOW()
        WHERE id = $4
        RETURNING id, title, position, duration_seconds, storage_key`,
-      [title, durationSeconds, storageKey, video.id]
+      [title, duration.seconds, storageKey, video.id, duration.checkedKey]
     )
     return res.json({ video: mapVideo(result.rows[0]) })
   } catch (error) {

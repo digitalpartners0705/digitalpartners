@@ -187,6 +187,7 @@ const initCatalogTables = async () => {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `)
+  await query(`ALTER TABLE lessons ADD COLUMN IF NOT EXISTS duration_checked_key TEXT`)
 
   await query(`
     CREATE TABLE IF NOT EXISTS lesson_watch_time (
@@ -395,6 +396,7 @@ const initTrainingTables = async () => {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `)
+  await query(`ALTER TABLE training_videos ADD COLUMN IF NOT EXISTS duration_checked_key TEXT`)
 }
 
 const initContactTable = async () => {

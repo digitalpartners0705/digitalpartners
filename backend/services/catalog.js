@@ -36,15 +36,19 @@ const formatDuration = (seconds) => {
   return `${minutes}:${String(secs).padStart(2, '0')}`
 }
 
-const mapLesson = (row) => ({
-  id: row.id,
-  title: row.title,
-  description: row.description || '',
-  position: row.position,
-  durationSeconds: row.duration_seconds,
-  duration: formatDuration(row.duration_seconds),
-  hasVideo: Boolean(row.storage_key || row.external_url),
-})
+const mapLesson = (row) => {
+  const hasVideo = Boolean(row.storage_key || row.external_url)
+  const seconds = hasVideo ? Number(row.duration_seconds) || 0 : 0
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description || '',
+    position: row.position,
+    durationSeconds: seconds,
+    duration: seconds > 0 ? formatDuration(seconds) : '',
+    hasVideo,
+  }
+}
 
 const mapCourse = async (row, { includeAdmin = false } = {}) => {
   const course = {

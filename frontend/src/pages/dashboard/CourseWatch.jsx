@@ -4,6 +4,7 @@ import { CoursesComingSoonPanel } from '../../components/CoursesComingSoon'
 import { useAuth } from '../../context/AuthContext'
 import { getCourse, getPlayUrl, recordWatchTime } from '../../services/courses'
 import { canViewCourse, isCourseComingSoon } from '../../utils/courses'
+import { formatPlayerDuration } from '../../utils/videoDuration'
 
 const positionKey = (lessonId) => `de_watch_pos_${lessonId}`
 
@@ -190,6 +191,17 @@ function CourseWatch() {
     rememberPosition(activeIdRef.current, video?.currentTime)
   }
 
+  const onMetadata = (event) => {
+    const lessonId = activeIdRef.current
+    const duration = formatPlayerDuration(event.currentTarget.duration)
+    if (!duration) return
+    setVideos((current) =>
+      current.some((item) => item.id === lessonId && !item.durationSeconds)
+        ? current.map((item) => (item.id === lessonId ? { ...item, duration } : item))
+        : current,
+    )
+  }
+
   const onLoaded = (event) => {
     const video = event.currentTarget
     const lessonId = activeIdRef.current
@@ -268,6 +280,7 @@ function CourseWatch() {
                 src={playUrl}
                 onTimeUpdate={onTimeUpdate}
                 onSeeking={onSeeking}
+                onLoadedMetadata={onMetadata}
                 onLoadedData={onLoaded}
                 onPause={onPause}
                 onEnded={onEnded}
@@ -318,7 +331,9 @@ function CourseWatch() {
                       <span className={`block text-sm font-semibold ${isActive ? 'text-brand-700' : 'text-slate-900'}`}>
                         {video.title}
                       </span>
-                      <span className="mt-0.5 block text-xs text-slate-500">{video.duration}</span>
+                      {video.duration ? (
+                        <span className="mt-0.5 block text-xs text-slate-500">{video.duration}</span>
+                      ) : null}
                     </span>
                   </button>
                 </li>

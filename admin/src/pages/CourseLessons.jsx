@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import UploadProgress from '../components/UploadProgress'
+import useVideoUpload from '../hooks/useVideoUpload'
 import api from '../services/api'
+import { UploadCancelled } from '../services/videoUpload'
+import { readVideoDuration, useVideoLabel } from '../utils/videoDuration'
 
 const fieldClass =
   'mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500'
@@ -14,63 +18,6 @@ function Field({ label, children, className = '' }) {
   )
 }
 
-const formatBytes = (bytes) => {
-  const size = Number(bytes) || 0
-  if (size >= 1024 * 1024 * 1024) return `${(size / (1024 * 1024 * 1024)).toFixed(1)} GB`
-  if (size >= 1024 * 1024) return `${(size / (1024 * 1024)).toFixed(1)} MB`
-  if (size >= 1024) return `${Math.round(size / 1024)} KB`
-  return `${size} B`
-}
-
-const uploadFile = async (courseId, kind, file, onProgress) => {
-  const body = new FormData()
-  body.append('courseId', courseId)
-  body.append('kind', kind)
-  body.append('file', file)
-  const response = await api.post('/api/admin/uploads', body, {
-    onUploadProgress: (event) => {
-      const total = event.total || file.size || 0
-      const loaded = event.loaded || 0
-      const percent = total ? Math.min(100, Math.round((loaded / total) * 100)) : 0
-      onProgress?.({
-        name: file.name,
-        percent,
-        loaded,
-        total,
-        phase: percent >= 100 ? 'saving' : 'uploading',
-      })
-    },
-  })
-  return response.data.storageKey
-}
-
-function UploadProgress({ upload }) {
-  const remaining = Math.max(0, 100 - upload.percent)
-  return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-3 md:col-span-3">
-      <div className="flex items-center justify-between gap-3 text-xs">
-        <p className="truncate font-medium text-slate-700">{upload.name}</p>
-        <p className="shrink-0 font-semibold text-slate-900">{upload.percent}%</p>
-      </div>
-      <div
-        className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200"
-        role="progressbar"
-        aria-valuenow={upload.percent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label="Video upload progress"
-      >
-        <div className="h-full rounded-full bg-brand-600 transition-[width] duration-200" style={{ width: `${upload.percent}%` }} />
-      </div>
-      <p className="mt-1.5 text-xs text-slate-500">
-        {upload.phase === 'saving'
-          ? 'File received. Saving the video…'
-          : `${formatBytes(upload.loaded)} of ${formatBytes(upload.total)} · ${remaining}% remaining`}
-      </p>
-    </div>
-  )
-}
-
 function CourseLessons() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -78,18 +25,18 @@ function CourseLessons() {
   const [lessons, setLessons] = useState([])
   const [storageConfigured, setStorageConfigured] = useState(true)
   const [lessonTitle, setLessonTitle] = useState('')
-  const [lessonMinutes, setLessonMinutes] = useState(5)
   const [lessonFile, setLessonFile] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
   const [editingId, setEditingId] = useState(null)
   const [editTitle, setEditTitle] = useState('')
-  const [editMinutes, setEditMinutes] = useState(5)
   const [editFile, setEditFile] = useState(null)
   const [savingLesson, setSavingLesson] = useState(false)
   const [adding, setAdding] = useState(false)
-  const [upload, setUpload] = useState(null)
+  const { upload, start: startUpload, cancel: cancelUpload, retry: retryUpload } = useVideoUpload('course', id)
+  const addLabel = useVideoLabel(lessonFile)
+  const editLabel = useVideoLabel(editFile)
 
   useEffect(() => {
     api.get('/api/admin/meta').then((response) => {
@@ -115,24 +62,20 @@ function CourseLessons() {
     setError('')
     setAdding(true)
     try {
-      let storageKey = null
-      if (lessonFile) {
-        setUpload({ name: lessonFile.name, percent: 0, loaded: 0, total: lessonFile.size, phase: 'uploading', target: 'add' })
-        storageKey = await uploadFile(id, 'lesson', lessonFile, (progress) => setUpload({ ...progress, target: 'add' }))
-      }
+      const length = readVideoDuration(lessonFile)
+      const storageKey = lessonFile ? await startUpload(lessonFile, 'add') : null
       const response = await api.post(`/api/admin/courses/${id}/lessons`, {
         title: lessonTitle,
-        durationSeconds: Math.round(Number(lessonMinutes) * 60) || 0,
+        durationSeconds: await length,
         storageKey,
       })
       setLessons((current) => [...current, response.data.lesson])
       setLessonTitle('')
       setLessonFile(null)
     } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Could not add the lesson')
+      if (!(err instanceof UploadCancelled)) setError(err.response?.data?.message || err.message || 'Could not add the lesson')
     } finally {
       setAdding(false)
-      setUpload(null)
     }
   }
 
@@ -166,7 +109,6 @@ function CourseLessons() {
   const startEdit = (lesson) => {
     setEditingId(lesson.id)
     setEditTitle(lesson.title)
-    setEditMinutes(Number(((Number(lesson.durationSeconds) || 0) / 60).toFixed(2)))
     setEditFile(null)
     setError('')
   }
@@ -184,21 +126,20 @@ function CourseLessons() {
     try {
       const body = {
         title: editTitle.trim(),
-        durationSeconds: Math.round(Number(editMinutes) * 60) || 0,
       }
       if (editFile) {
-        setUpload({ name: editFile.name, percent: 0, loaded: 0, total: editFile.size, phase: 'uploading', target: 'edit' })
-        body.storageKey = await uploadFile(id, 'lesson', editFile, (progress) => setUpload({ ...progress, target: 'edit' }))
+        const length = readVideoDuration(editFile)
+        body.storageKey = await startUpload(editFile, 'edit')
+        body.durationSeconds = await length
       }
       const response = await api.patch(`/api/admin/lessons/${editingId}`, body)
       setLessons((current) => current.map((item) => (item.id === editingId ? response.data.lesson : item)))
       setEditingId(null)
       setEditFile(null)
     } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Could not update the lesson')
+      if (!(err instanceof UploadCancelled)) setError(err.response?.data?.message || err.message || 'Could not update the lesson')
     } finally {
       setSavingLesson(false)
-      setUpload(null)
     }
   }
 
@@ -291,7 +232,7 @@ function CourseLessons() {
           </p>
         </div>
 
-        <form onSubmit={addLesson} className="grid gap-3 border-b border-slate-100 bg-slate-50 p-4 md:grid-cols-[minmax(0,1fr)_6.5rem_auto]">
+        <form onSubmit={addLesson} className="grid gap-3 border-b border-slate-100 bg-slate-50 p-4 md:grid-cols-[minmax(0,1fr)_auto]">
           <Field label="Lesson title">
             <input
               value={lessonTitle}
@@ -301,28 +242,19 @@ function CourseLessons() {
               required
             />
           </Field>
-          <Field label="Minutes">
-            <input
-              type="number"
-              min="0"
-              value={lessonMinutes}
-              onChange={(event) => setLessonMinutes(event.target.value)}
-              className={fieldClass}
-            />
-          </Field>
           <div className="flex items-end">
             <button
               type="submit"
-              disabled={adding}
+              disabled={adding || Boolean(upload)}
               className="w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
             >
               {adding ? 'Uploading...' : 'Add lesson'}
             </button>
           </div>
-          <label className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-500 md:col-span-3">
+          <label className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-500 md:col-span-2">
             Video
             <span className="mt-1.5 flex items-center justify-between rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2 text-sm font-medium normal-case tracking-normal text-slate-700">
-              {lessonFile ? lessonFile.name : 'Optional mp4, webm, or mov'}
+              {lessonFile ? addLabel : 'Optional mp4, webm, or mov'}
               <input
                 type="file"
                 accept="video/mp4,video/webm,video/quicktime"
@@ -331,7 +263,7 @@ function CourseLessons() {
               />
             </span>
           </label>
-          {upload?.target === 'add' ? <UploadProgress upload={upload} /> : null}
+          {upload?.slot === 'add' ? <UploadProgress upload={upload} onCancel={cancelUpload} onRetry={retryUpload} /> : null}
         </form>
 
         {lessons.length === 0 ? (
@@ -341,24 +273,14 @@ function CourseLessons() {
             {lessons.map((lesson, index) =>
               editingId === lesson.id ? (
                 <li key={lesson.id} className="border-b border-slate-100 bg-slate-50 px-4 py-4 last:border-b-0">
-                  <form onSubmit={saveEdit} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_6.5rem_auto]">
+                  <form onSubmit={saveEdit} className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
                     <Field label="Lesson title">
                       <input value={editTitle} onChange={(event) => setEditTitle(event.target.value)} className={fieldClass} required />
-                    </Field>
-                    <Field label="Minutes">
-                      <input
-                        type="number"
-                        min="0"
-                        step="any"
-                        value={editMinutes}
-                        onChange={(event) => setEditMinutes(event.target.value)}
-                        className={fieldClass}
-                      />
                     </Field>
                     <div className="flex items-end gap-2">
                       <button
                         type="submit"
-                        disabled={savingLesson}
+                        disabled={savingLesson || Boolean(upload)}
                         className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
                       >
                         {savingLesson ? 'Saving...' : 'Save'}
@@ -366,15 +288,16 @@ function CourseLessons() {
                       <button
                         type="button"
                         onClick={cancelEdit}
-                        className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                        disabled={savingLesson}
+                        className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-60"
                       >
                         Cancel
                       </button>
                     </div>
-                    <label className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-500 md:col-span-3">
+                    <label className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-500 md:col-span-2">
                       Video
                       <span className="mt-1.5 flex items-center justify-between rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2 text-sm font-medium normal-case tracking-normal text-slate-700">
-                        {editFile ? editFile.name : lesson.hasVideo ? 'Keep current video, or choose a new file' : 'No video yet. Optional mp4, webm, or mov'}
+                        {editFile ? editLabel : lesson.hasVideo ? 'Keep current video, or choose a new file' : 'No video yet. Optional mp4, webm, or mov'}
                         <input
                           type="file"
                           accept="video/mp4,video/webm,video/quicktime"
@@ -383,7 +306,7 @@ function CourseLessons() {
                         />
                       </span>
                     </label>
-                    {upload?.target === 'edit' ? <UploadProgress upload={upload} /> : null}
+                    {upload?.slot === 'edit' ? <UploadProgress upload={upload} onCancel={cancelUpload} onRetry={retryUpload} /> : null}
                   </form>
                 </li>
               ) : (
@@ -394,8 +317,12 @@ function CourseLessons() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-slate-900">{lesson.title}</p>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      {lesson.duration}
-                      <span className="mx-1.5 text-slate-300">·</span>
+                      {lesson.duration ? (
+                        <>
+                          {lesson.duration}
+                          <span className="mx-1.5 text-slate-300">·</span>
+                        </>
+                      ) : null}
                       {lesson.hasVideo ? 'Video ready' : 'No video'}
                     </p>
                   </div>

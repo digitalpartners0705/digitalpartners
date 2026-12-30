@@ -1,6 +1,7 @@
 const { query, pool } = require('../config/db')
 const catalog = require('../services/catalog')
 const storage = require('../services/storage')
+const { resolveDuration } = require('../services/videoDuration')
 const { ACCENTS, DEFAULT_ACCENT, isAllowedAccent } = require('../data/accents')
 
 const VIDEO_TYPES = new Set(['video/mp4', 'video/webm', 'video/quicktime'])
@@ -298,11 +299,11 @@ const createLesson = async (req, res) => {
     const title = String(req.body.title || '').trim()
     if (!title) return res.status(400).json({ message: 'Lesson title is required' })
 
-    const durationSeconds = Math.max(0, Number(req.body.durationSeconds) || 0)
     const storageKey = req.body.storageKey || null
     if (storageKey && !String(storageKey).startsWith(`courses/${course.id}/`)) {
       return res.status(400).json({ message: 'Invalid video file' })
     }
+    const duration = await resolveDuration(storageKey, req.body.durationSeconds)
 
     const position = await query(
       'SELECT COALESCE(MAX(position), -1) + 1 AS next FROM lessons WHERE course_id = $1',
@@ -310,10 +311,18 @@ const createLesson = async (req, res) => {
     )
 
     const result = await query(
-      `INSERT INTO lessons (course_id, title, description, position, duration_seconds, storage_key)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO lessons (course_id, title, description, position, duration_seconds, storage_key, duration_checked_key)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING id, title, description, position, duration_seconds, storage_key, external_url`,
-      [course.id, title, String(req.body.description || '').trim(), position.rows[0].next, durationSeconds, storageKey]
+      [
+        course.id,
+        title,
+        String(req.body.description || '').trim(),
+        position.rows[0].next,
+        duration.seconds,
+        storageKey,
+        duration.checkedKey,
+      ]
     )
 
     return res.status(201).json({ lesson: catalog.mapLesson(result.rows[0]) })
@@ -326,7 +335,8 @@ const createLesson = async (req, res) => {
 const updateLesson = async (req, res) => {
   try {
     const current = await query(
-      `SELECT id, course_id, title, description, position, duration_seconds, storage_key, external_url
+      `SELECT id, course_id, title, description, position, duration_seconds, storage_key, external_url,
+              duration_checked_key
        FROM lessons WHERE id = $1`,
       [req.params.id]
     )
@@ -336,9 +346,7 @@ const updateLesson = async (req, res) => {
     const title = String(req.body.title || lesson.title).trim()
     if (!title) return res.status(400).json({ message: 'Lesson title is required' })
 
-    const durationSeconds = Object.prototype.hasOwnProperty.call(req.body, 'durationSeconds')
-      ? Math.max(0, Number(req.body.durationSeconds) || 0)
-      : lesson.duration_seconds
+    let duration = { seconds: lesson.duration_seconds, checkedKey: lesson.duration_checked_key }
 
     let storageKey = lesson.storage_key
     let externalUrl = lesson.external_url
@@ -352,15 +360,24 @@ const updateLesson = async (req, res) => {
       }
       storageKey = nextKey
       if (nextKey) externalUrl = null
+      if (nextKey !== lesson.storage_key) duration = await resolveDuration(nextKey, req.body.durationSeconds)
     }
 
     const result = await query(
       `UPDATE lessons
        SET title = $1, description = $2, duration_seconds = $3, storage_key = $4,
-           external_url = $5, updated_at = NOW()
+           external_url = $5, duration_checked_key = $7, updated_at = NOW()
        WHERE id = $6
        RETURNING id, title, description, position, duration_seconds, storage_key, external_url`,
-      [title, String(req.body.description ?? lesson.description).trim(), durationSeconds, storageKey, externalUrl, lesson.id]
+      [
+        title,
+        String(req.body.description ?? lesson.description).trim(),
+        duration.seconds,
+        storageKey,
+        externalUrl,
+        lesson.id,
+        duration.checkedKey,
+      ]
     )
 
     return res.json({ lesson: catalog.mapLesson(result.rows[0]) })

@@ -22,6 +22,7 @@ const {
   seedAchievements,
   backfillOrders,
 } = require('./config/seed')
+const { backfillDurations } = require('./services/videoDuration')
 const healthRoutes = require('./routes/healthRoutes')
 const authRoutes = require('./routes/authRoutes')
 const courseRoutes = require('./routes/courseRoutes')
@@ -58,6 +59,7 @@ const ensureReady = () => {
       await seedAchievements()
       await ensureAdmin()
       await backfillOrders()
+      backfillDurations().catch((error) => console.error('Video length update failed:', error.message))
     })()
   }
   return readyPromise
