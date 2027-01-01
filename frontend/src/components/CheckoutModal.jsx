@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { formatRupees, priceBreakdown } from '../data/checkoutPackages'
 
 function CheckoutModal({ pkg, onClose, onPay, paying, error = '', received = null, applyPromo = true, creditAmount = 0 }) {
@@ -126,6 +127,27 @@ function CheckoutModal({ pkg, onClose, onPay, paying, error = '', received = nul
               >
                 {paying ? 'Sending…' : `Pay ${formatRupees(breakdown.total)}`}
               </button>
+              <p className="mt-3 text-center text-xs leading-5 text-slate-400">
+                By continuing, you agree to our{' '}
+                <Link
+                  to="/terms"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-gold-300 underline decoration-gold-300/50 underline-offset-2 hover:text-gold-200"
+                >
+                  Terms & Conditions
+                </Link>{' '}
+                and{' '}
+                <Link
+                  to="/privacy-policy"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-gold-300 underline decoration-gold-300/50 underline-offset-2 hover:text-gold-200"
+                >
+                  Privacy Policy
+                </Link>
+                .
+              </p>
             </div>
           </>
         )}

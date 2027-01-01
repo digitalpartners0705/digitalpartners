@@ -9,6 +9,11 @@ const QUICK_LINKS = [
   { label: 'Contact', to: '/contact' },
 ]
 
+const LEGAL_LINKS = [
+  { label: 'Privacy Policy', to: '/privacy-policy' },
+  { label: 'Terms & Conditions', to: '/terms' },
+]
+
 const PACKAGE_LINKS = PACKAGES.map((pkg) => ({
   label: pkg.name,
   to: packagePath(pkg.id),
@@ -61,7 +66,7 @@ function SiteFooter() {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-400/80 to-transparent" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(232,163,23,0.12),transparent_42%),radial-gradient(ellipse_at_bottom_right,rgba(56,189,248,0.1),transparent_40%)]" />
 
-      <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-8 lg:px-8">
+      <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-5 lg:gap-8 lg:px-8">
         <div className="md:col-span-2 lg:col-span-1">
           <Link to="/" className="group inline-flex items-center gap-2" aria-label="Digital Vidhya home">
             <img
@@ -94,6 +99,27 @@ function SiteFooter() {
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm">
             {QUICK_LINKS.map((link) => (
+              <li key={link.label}>
+                <Link to={link.to} className="group inline-flex items-center gap-2 text-slate-400 transition duration-300 hover:text-white">
+                  <span className="h-1.5 w-1.5 rounded-full bg-gold-400 opacity-0 transition duration-300 group-hover:opacity-100" />
+                  <span className="relative">
+                    {link.label}
+                    <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-gold-300 transition-all duration-300 group-hover:w-full" />
+                  </span>
+                  <span className="translate-x-0 text-gold-300 opacity-0 transition duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden="true">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-white">
+            Legal
+            <span className="mt-2 block h-0.5 w-8 rounded-full bg-gold-400/80" />
+          </h3>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            {LEGAL_LINKS.map((link) => (
               <li key={link.label}>
                 <Link to={link.to} className="group inline-flex items-center gap-2 text-slate-400 transition duration-300 hover:text-white">
                   <span className="h-1.5 w-1.5 rounded-full bg-gold-400 opacity-0 transition duration-300 group-hover:opacity-100" />
@@ -158,15 +184,23 @@ function SiteFooter() {
 
       <div className="relative border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-sm text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p>© {new Date().getFullYear()} Digital Vidhya. All rights reserved.</p>
-          <p className="flex items-center gap-2 text-slate-500">
-            {['Learn', 'Build', 'Earn'].map((word, index) => (
-              <span key={word} className="flex items-center gap-2">
-                {index > 0 ? <span aria-hidden="true">·</span> : null}
-                <span className="transition duration-300 hover:-translate-y-0.5 hover:text-gold-300">{word}</span>
-              </span>
-            ))}
-          </p>
+          <p>© {new Date().getFullYear()} Digital Vidhya Private Limited. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link to="/privacy-policy" className="text-slate-400 transition hover:text-gold-300">
+              Privacy Policy
+            </Link>
+            <Link to="/terms" className="text-slate-400 transition hover:text-gold-300">
+              Terms & Conditions
+            </Link>
+            <p className="flex items-center gap-2 text-slate-500">
+              {['Learn', 'Build', 'Earn'].map((word, index) => (
+                <span key={word} className="flex items-center gap-2">
+                  {index > 0 ? <span aria-hidden="true">·</span> : null}
+                  <span className="transition duration-300 hover:-translate-y-0.5 hover:text-gold-300">{word}</span>
+                </span>
+              ))}
+            </p>
+          </div>
         </div>
       </div>
     </footer>

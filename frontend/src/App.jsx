@@ -27,6 +27,8 @@ import Join from './pages/Join'
 import Landing from './pages/Landing'
 import About from './pages/About'
 import Contact from './pages/Contact'
+import PrivacyPolicy from './pages/PrivacyPolicy'
+import TermsConditions from './pages/TermsConditions'
 import PackageDetail from './pages/PackageDetail'
 
 function RequireSubscription({ children }) {
@@ -41,6 +43,10 @@ function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/about" element={<About />} />
       <Route path="/contact" element={<Contact />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+      <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/terms" element={<TermsConditions />} />
+      <Route path="/terms-and-conditions" element={<TermsConditions />} />
       <Route path="/packages/:packageId" element={<PackageDetail />} />
       <Route path="/join" element={<Join />} />
       <Route

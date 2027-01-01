@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import AuthModal from '../components/AuthModal'
 import Navbar from '../components/Navbar'
 import SiteFooter from '../components/SiteFooter'
@@ -328,6 +329,17 @@ function Contact() {
                   />
                   {errors.message ? <p className="mt-1.5 text-xs text-red-600">{errors.message}</p> : null}
                 </div>
+
+                <p className="text-xs leading-5 text-slate-500">
+                  By sending this message, you agree to our{' '}
+                  <Link
+                    to="/privacy-policy"
+                    className="font-semibold text-[#10203c] underline decoration-[#e8a317] underline-offset-2 hover:text-[#c48a09]"
+                  >
+                    Privacy Policy
+                  </Link>
+                  .
+                </p>
 
                 <button
                   type="submit"

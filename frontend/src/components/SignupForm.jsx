@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { signupUser, verifyInviteCode } from '../services/api'
 import {
   COUNTRIES,
@@ -420,6 +421,28 @@ function SignupForm({ onSwitchToLogin, onSuccess, defaults = {} }) {
             </Field>
           </div>
 
+          <p className="text-xs leading-5 text-slate-500">
+            We use these details to create your account. Read our{' '}
+            <Link
+              to="/privacy-policy"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-[#10203c] underline decoration-[#e8a317] underline-offset-2 hover:text-[#c48a09]"
+            >
+              Privacy Policy
+            </Link>{' '}
+            and{' '}
+            <Link
+              to="/terms"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-[#10203c] underline decoration-[#e8a317] underline-offset-2 hover:text-[#c48a09]"
+            >
+              Terms & Conditions
+            </Link>
+            .
+          </p>
+
           <button type="submit" className={`${primaryButtonClass} w-full`}>
             Continue
           </button>
@@ -563,6 +586,28 @@ function SignupForm({ onSwitchToLogin, onSuccess, defaults = {} }) {
             />
             I have a GST number
           </label>
+
+          <p className="text-xs leading-5 text-slate-500">
+            By creating an account, you agree to our{' '}
+            <Link
+              to="/privacy-policy"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-[#10203c] underline decoration-[#e8a317] underline-offset-2 hover:text-[#c48a09]"
+            >
+              Privacy Policy
+            </Link>{' '}
+            and{' '}
+            <Link
+              to="/terms"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-[#10203c] underline decoration-[#e8a317] underline-offset-2 hover:text-[#c48a09]"
+            >
+              Terms & Conditions
+            </Link>
+            .
+          </p>
 
           <div className="flex items-center gap-3">
             <button

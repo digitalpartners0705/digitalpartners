@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import AuthModal from '../components/AuthModal'
 import CourseCover from '../components/CourseCover'
 import Navbar from '../components/Navbar'
+import SiteFooter from '../components/SiteFooter'
 import { useAuth } from '../context/AuthContext'
 import { getPackageById, PACKAGES, packagePath } from '../data/packages'
 import { getPackageCourses } from '../services/courses'
@@ -456,6 +457,8 @@ function PackageDetail() {
           </div>
         </section>
       </main>
+
+      <SiteFooter />
 
       <AuthModal
         isOpen={authOpen}

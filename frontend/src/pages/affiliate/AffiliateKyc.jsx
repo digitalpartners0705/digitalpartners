@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getAffiliateKyc, submitAffiliateKyc, updateAffiliateKycUpi } from '../../services/api'
 
 const inputClass =
@@ -173,7 +174,17 @@ function AffiliateKyc() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-teal-300/80">Payout verification</p>
             <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">KYC</h1>
             <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-slate-400">
-              Share your bank and ID details once. We use them for affiliate payouts.
+              Share your bank and ID details once. We use them for affiliate payouts. Read how this information is
+              handled in our{' '}
+              <Link
+                to="/privacy-policy"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-teal-200 underline decoration-teal-300/50 underline-offset-2 hover:text-teal-100"
+              >
+                Privacy Policy
+              </Link>
+              .
             </p>
           </div>
           <div
