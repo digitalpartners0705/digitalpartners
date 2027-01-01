@@ -167,7 +167,7 @@ function AffiliateLayout() {
       >
         <Link
           to="/affiliate/earnings"
-          className="flex items-center gap-2.5 border-b border-white/10 px-4 py-4"
+          className="flex items-center gap-2.5 border-b border-white/10 px-4 py-4 lg:hidden"
           aria-label="Digital Vidhya affiliate home"
         >
           <span>
@@ -175,6 +175,10 @@ function AffiliateLayout() {
             <span className="mt-1.5 block text-[11px] font-medium tracking-wide text-slate-500">Affiliate</span>
           </span>
         </Link>
+
+        <div className="hidden border-b border-white/10 px-4 py-4 lg:block">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Affiliate</p>
+        </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
           {navItems.map((item) => (
@@ -210,17 +214,30 @@ function AffiliateLayout() {
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-4 overflow-visible bg-[#10131c]/95 px-4 py-3 backdrop-blur-sm sm:px-8 lg:z-40">
-          <button
-            type="button"
-            className="cursor-pointer rounded-lg p-2 text-slate-200 ring-1 ring-white/15 lg:hidden"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open menu"
-          >
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 overflow-visible bg-[#10131c]/95 px-4 py-3 backdrop-blur-sm sm:px-8 lg:z-40">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              className="cursor-pointer rounded-lg p-2 text-slate-200 ring-1 ring-white/15 lg:hidden"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
+            >
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <Link
+              to="/affiliate/earnings"
+              className="flex min-w-0 items-center"
+              aria-label="Digital Vidhya affiliate home"
+            >
+              <img
+                src="/assets/Digital-Vidhya-logo-trim.png"
+                alt="Digital Vidhya"
+                className="h-9 w-auto max-w-[9.5rem] object-contain sm:h-10 sm:max-w-none"
+              />
+            </Link>
+          </div>
 
           <div className="relative z-50 ml-auto flex items-center gap-2 pr-1 sm:pr-2" ref={menuRef}>
             <ProfileButton editable={false} ringClass="ring-[#10131c]" />

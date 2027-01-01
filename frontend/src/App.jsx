@@ -29,6 +29,7 @@ import About from './pages/About'
 import Contact from './pages/Contact'
 import PrivacyPolicy from './pages/PrivacyPolicy'
 import TermsConditions from './pages/TermsConditions'
+import RegistrationsCertificates from './pages/RegistrationsCertificates'
 import PackageDetail from './pages/PackageDetail'
 
 function RequireSubscription({ children }) {
@@ -47,6 +48,8 @@ function App() {
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/terms" element={<TermsConditions />} />
       <Route path="/terms-and-conditions" element={<TermsConditions />} />
+      <Route path="/registrations-certificates" element={<RegistrationsCertificates />} />
+      <Route path="/registrations" element={<RegistrationsCertificates />} />
       <Route path="/packages/:packageId" element={<PackageDetail />} />
       <Route path="/join" element={<Join />} />
       <Route

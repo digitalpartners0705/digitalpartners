@@ -1,12 +1,17 @@
 import { PACKAGE_RANK } from '../data/checkoutPackages'
 
 /** Courses with real lessons. Every other course stays on Coming soon. */
-const LIVE_COURSE_SLUGS = new Set(['youtube', 'public-speaking-course', 'web-development'])
+const LIVE_COURSE_SLUGS = new Set([
+  'youtube',
+  'public-speaking-course',
+  'web-development',
+  'communication-skills',
+])
 
 export const isCourseComingSoon = (course) => {
   const slug = String(course?.id || '').trim().toLowerCase()
   const title = String(course?.title || '').trim().toLowerCase()
-  return !LIVE_COURSE_SLUGS.has(slug) && title !== 'youtube'
+  return !LIVE_COURSE_SLUGS.has(slug) && title !== 'youtube' && title !== 'communication skills'
 }
 
 const packageRank = (name) => PACKAGE_RANK[String(name || '').trim()] || 0

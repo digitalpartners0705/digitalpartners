@@ -59,8 +59,11 @@ function Navbar() {
   const onContact = location.pathname === '/contact'
   const onPrivacy = location.pathname === '/privacy-policy' || location.pathname === '/privacy'
   const onTerms = location.pathname === '/terms' || location.pathname === '/terms-and-conditions'
+  const onRegistrations =
+    location.pathname === '/registrations-certificates' || location.pathname === '/registrations'
   const onPackage = location.pathname.startsWith('/packages/')
-  const solidHeader = scrolled || menuOpen || onAbout || onContact || onPrivacy || onTerms || onPackage
+  const solidHeader =
+    scrolled || menuOpen || onAbout || onContact || onPrivacy || onTerms || onRegistrations || onPackage
 
   useEffect(() => {
     const syncHash = () => setHash(window.location.hash)
