@@ -117,7 +117,7 @@ const leaders = [
   {
     role: 'Founder & COO',
     name: 'Archana Awasthi',
-    title: 'Founder & COO, Digital Vidhya',
+    title: 'Founder & Chief Operating Officer, Digital Vidhya',
     bio: 'Archana Awasthi is a passionate entrepreneur, content creator, and mentor with 4 years of experience in marketing, specializing in sales and content creation. Throughout her professional journey, she has generated significant sales for multiple companies while building a successful career through her skills, dedication, and determination. Her journey serves as an inspiration to young women who aspire to break barriers, pursue their ambitions, and establish their own identity. With her expertise in content creation, she has trained and mentored numerous aspiring creators, helping them understand the true potential of digital content. Having experienced the transformative power of content firsthand, she believes that creativity, when combined with the right skills and guidance, can unlock countless opportunities. Through Digital Vidhya, her vision is to empower individuals to discover their potential, build their personal brands, and become financially independent.',
     photo: '/assets/leadership/archana-awasthi.jpg',
     photoPosition: 'object-[center_18%]',
@@ -494,7 +494,7 @@ function About() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {mentors.map((person) => (
               <MentorCard key={person.name} person={person} />
             ))}

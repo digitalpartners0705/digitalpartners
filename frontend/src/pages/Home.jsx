@@ -728,7 +728,7 @@ function Home() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {instructors.map((person, index) => (
               <MentorCard
                 key={person.name}

@@ -65,9 +65,8 @@ const documents = [
     summary:
       'This Udyam Registration Certificate confirms that DIGITAL VIDHYA PRIVATE LIMITED is registered as a Micro enterprise under the Ministry of MSME, with Udyam registration dated 2 January 2027.',
     preview: '/assets/company/udyam-registration-certificate.png',
-    file: '/assets/company/Udyam_Certificate_Digital_Vidhya.pdf',
-    downloadName: 'Udyam Certificate.pdf',
-    layout: 'stacked',
+    file: '/assets/company/Udyam_Certificate.pdf',
+    downloadName: 'Udyam_Certificate.pdf',
     facts: [
       { label: 'Udyam Registration Number', value: 'UDYAM-UP-50-0324571' },
       { label: 'Name of Enterprise', value: 'DIGITAL VIDHYA PRIVATE LIMITED' },
@@ -89,77 +88,59 @@ const documents = [
 ]
 
 function DocumentCard({ document }) {
-  const stacked = document.layout === 'stacked'
-
-  const preview = (
-    <a
-      href={document.file}
-      target="_blank"
-      rel="noreferrer"
-      className={`flex items-start justify-center bg-slate-100 p-4 sm:p-6 ${stacked ? 'border-t border-slate-200' : ''}`}
-    >
-      <img
-        src={document.preview}
-        alt={`${document.title} for Digital Vidhya Private Limited`}
-        className={`h-auto w-full rounded-lg bg-white shadow-sm ring-1 ring-slate-200 ${stacked ? 'max-w-2xl' : 'max-w-xl'}`}
-      />
-    </a>
-  )
-
-  const info = (
-    <div className="p-6 sm:p-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#c48a09]">{document.kicker}</p>
-      <h2 className="mt-3 font-[Plus_Jakarta_Sans,Inter,sans-serif] text-2xl font-extrabold tracking-tight text-[#10203c]">
-        {document.title}
-      </h2>
-      <p className="mt-2 text-sm font-medium text-slate-500">{document.issuer}</p>
-      <p className="mt-4 text-base leading-7 text-slate-600">{document.summary}</p>
-
-      <dl className="mt-6 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-slate-50">
-        {document.facts.map((fact) => (
-          <div key={fact.label} className="grid gap-1 px-4 py-3 sm:grid-cols-[11.5rem_minmax(0,1fr)] sm:gap-4">
-            <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">{fact.label}</dt>
-            <dd className="text-sm font-medium leading-6 text-[#10203c]">{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <p className="mt-4 text-sm leading-6 text-slate-500">{document.note}</p>
-
-      <div className="mt-6 flex flex-wrap gap-3">
+  return (
+    <article id={document.id} className="scroll-mt-28 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="grid lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
         <a
           href={document.file}
           target="_blank"
           rel="noreferrer"
-          className="rounded-full bg-gradient-to-b from-gold-300 via-gold-400 to-gold-500 px-5 py-2.5 text-sm font-bold text-[#1a1203] transition hover:brightness-105"
+          className="flex items-start justify-center bg-slate-100 p-4 sm:p-6"
         >
-          View document
+          <img
+            src={document.preview}
+            alt={`${document.title} for Digital Vidhya Private Limited`}
+            className="h-auto w-full max-w-xl rounded-lg bg-white shadow-sm ring-1 ring-slate-200"
+          />
         </a>
-        <a
-          href={document.file}
-          download={document.downloadName}
-          className="rounded-full border border-slate-300 px-5 py-2.5 text-sm font-semibold text-[#10203c] transition hover:border-slate-400 hover:bg-slate-50"
-        >
-          Download PDF
-        </a>
-      </div>
-    </div>
-  )
 
-  if (stacked) {
-    return (
-      <article id={document.id} className="scroll-mt-28 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        {info}
-        {preview}
-      </article>
-    )
-  }
+        <div className="p-6 sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#c48a09]">{document.kicker}</p>
+          <h2 className="mt-3 font-[Plus_Jakarta_Sans,Inter,sans-serif] text-2xl font-extrabold tracking-tight text-[#10203c]">
+            {document.title}
+          </h2>
+          <p className="mt-2 text-sm font-medium text-slate-500">{document.issuer}</p>
+          <p className="mt-4 text-base leading-7 text-slate-600">{document.summary}</p>
 
-  return (
-    <article id={document.id} className="scroll-mt-28 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="grid lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-        {preview}
-        {info}
+          <dl className="mt-6 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-slate-50">
+            {document.facts.map((fact) => (
+              <div key={fact.label} className="grid gap-1 px-4 py-3 sm:grid-cols-[11.5rem_minmax(0,1fr)] sm:gap-4">
+                <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">{fact.label}</dt>
+                <dd className="text-sm font-medium leading-6 text-[#10203c]">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <p className="mt-4 text-sm leading-6 text-slate-500">{document.note}</p>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a
+              href={document.file}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full bg-gradient-to-b from-gold-300 via-gold-400 to-gold-500 px-5 py-2.5 text-sm font-bold text-[#1a1203] transition hover:brightness-105"
+            >
+              View document
+            </a>
+            <a
+              href={document.file}
+              download={document.downloadName}
+              className="rounded-full border border-slate-300 px-5 py-2.5 text-sm font-semibold text-[#10203c] transition hover:border-slate-400 hover:bg-slate-50"
+            >
+              Download PDF
+            </a>
+          </div>
+        </div>
       </div>
     </article>
   )
