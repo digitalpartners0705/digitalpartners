@@ -128,45 +128,66 @@ const instructors = [
 
 const testimonials = [
   {
-    quote: 'Digital Vidhya helped me switch careers in six months. The projects felt like real work, not busywork.',
-    name: 'Aisha Patel',
-    role: 'Junior Developer',
+    quote: 'The Social Expert courses helped me grow my Instagram and land my first paid brand collab. Mentors reviewed my content and told me exactly what to improve.',
+    name: 'Priya Sharma',
+    role: 'Content Creator',
     rating: 5,
   },
   {
-    quote: 'Clear lessons, great mentors, and a community that actually replies when you get stuck.',
-    name: 'Diego Alvarez',
-    role: 'Data Analyst',
+    quote: 'Clear lessons, great mentors, and a community that actually replies when you get stuck. I finally understood Meta and Google ads well enough to run campaigns for clients.',
+    name: 'Rahul Verma',
+    role: 'Digital Marketer',
     rating: 5,
   },
   {
-    quote: 'I landed my first design internship after finishing the UI/UX track. Worth every week I put in.',
-    name: 'Mina Park',
-    role: 'Product Designer',
+    quote: 'I joined with no AI experience. After the AI & Business Expert package, I started using tools in my freelance work and picked up my first paying client.',
+    name: 'Sneha Iyer',
+    role: 'Freelance Consultant',
     rating: 4,
+  },
+  {
+    quote: 'I used to freeze in interviews and client calls. The Communication Expert courses helped me speak clearly, and my mentor practiced with me until I felt confident.',
+    name: 'Amit Kulkarni',
+    role: 'Sales Executive',
+    rating: 5,
   },
 ]
 
 const faqs = [
   {
     question: 'Do I need prior experience to start?',
-    answer: 'No. Beginner tracks start from the basics, and you can skip ahead if you already know the fundamentals.',
+    answer:
+      'No. Beginner tracks start from the basics, and you can skip ahead if you already know the fundamentals. You can practise as you learn, even if you are starting from zero.',
   },
   {
     question: 'Are the certificates recognized?',
-    answer: 'Yes. Each completed path includes a shareable certificate you can add to LinkedIn and your resume.',
+    answer:
+      'Yes. Each completed path includes a shareable certificate you can add to LinkedIn and your resume. It shows the package you finished and the skills you practised.',
   },
   {
     question: 'Can I learn at my own pace?',
-    answer: 'Absolutely. All courses are self-paced, with lifetime access to the lessons you enroll in.',
+    answer:
+      'Absolutely. All courses are self-paced, with lifetime access to the lessons you enroll in. You can pause and continue later from your learner dashboard.',
   },
   {
     question: 'What if a course is not the right fit?',
-    answer: 'Package purchases are final and non-refundable. You keep lifetime access to the courses included in the package you buy.',
+    answer:
+      'You can request a refund within 72 hours of purchase through Customer Support. After that, you keep lifetime access to the courses in the package you buy.',
   },
   {
     question: 'Do you offer mentor support?',
-    answer: 'Paid tracks include mentor Q&A, project reviews, and community channels so you never learn in isolation.',
+    answer:
+      'Paid tracks include mentor Q&A, project reviews, and community channels so you never learn alone. Mentors help you apply lessons to real content, campaigns, and client work.',
+  },
+  {
+    question: 'How do I get access after I enrol?',
+    answer:
+      'Create your account, complete checkout, and open your dashboard once payment is confirmed. Your package courses stay available there with lifetime access.',
+  },
+  {
+    question: 'Can I upgrade to a higher package later?',
+    answer:
+      'Yes. You can upgrade when you want ads, AI, and business skills beyond your current package. If you upgrade within one month, your earlier payment is credited.',
   },
 ]
 

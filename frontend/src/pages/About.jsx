@@ -4,7 +4,7 @@ import AuthModal from '../components/AuthModal'
 import Navbar from '../components/Navbar'
 import SiteFooter from '../components/SiteFooter'
 import { useAuth } from '../context/AuthContext'
-import { COMMUNITIES, SOCIALS } from '../data/community'
+import { SOCIALS } from '../data/community'
 import { PACKAGES, packagePath } from '../data/packages'
 
 const stats = [
@@ -539,22 +539,8 @@ function About() {
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#c48a09]">Community</p>
               <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#10203c]">Stay connected while you learn</h2>
               <p className="mt-3 text-sm leading-6 text-slate-600">
-                Official communities carry daily updates, live doubts, mentor notes, and course announcements.
+                Follow Digital Vidhya on our social channels for announcements, learner stories, and updates.
               </p>
-              <div className="mt-6 space-y-3">
-                {COMMUNITIES.map((room) => (
-                  <a
-                    key={room.id}
-                    href={room.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="block rounded-2xl border border-slate-200 px-4 py-3 transition hover:border-[#e8a317] hover:bg-[#fffdf8]"
-                  >
-                    <p className="font-semibold text-[#10203c]">{room.name}</p>
-                    <p className="mt-1 text-sm text-slate-600">{room.description}</p>
-                  </a>
-                ))}
-              </div>
               <div className="mt-6 flex flex-wrap gap-2">
                 {SOCIALS.map((social) => (
                   <a
