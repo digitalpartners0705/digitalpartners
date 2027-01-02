@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import MentorCard from '../components/MentorCard'
 import SiteFooter from '../components/SiteFooter'
+import { MENTORS } from '../data/mentors'
 import { packagePath } from '../data/packages'
 
 const heroStats = [
@@ -87,44 +89,7 @@ const whyChoose = [
   },
 ]
 
-const instructors = [
-  {
-    name: 'Ananya Sharma',
-    title: 'Social Growth Mentor',
-    focus: 'Content systems, Instagram & personal branding',
-    initials: 'AS',
-    photo: '/assets/mentors/ananya.jpg',
-    tone: 'from-[#0b3d38] to-[#14685c]',
-    chip: 'Social',
-  },
-  {
-    name: 'Rohan Mehta',
-    title: 'Paid Ads Specialist',
-    focus: 'Meta Ads, Google campaigns & lead funnels',
-    initials: 'RM',
-    photo: '/assets/mentors/rohan.jpg',
-    tone: 'from-[#10203c] to-[#1e3a5f]',
-    chip: 'Ads',
-  },
-  {
-    name: 'Neha Kapoor',
-    title: 'AI & Automation Coach',
-    focus: 'AI tools, workflows and marketing automation',
-    initials: 'NK',
-    photo: '/assets/mentors/neha.jpg',
-    tone: 'from-[#c48a09] to-[#e0a317]',
-    chip: 'AI',
-  },
-  {
-    name: 'Arjun Desai',
-    title: 'Freelance Career Mentor',
-    focus: 'Client acquisition, offers & delivery systems',
-    initials: 'AD',
-    photo: '/assets/mentors/arjun.jpg',
-    tone: 'from-[#0f2744] to-[#245b8a]',
-    chip: 'Career',
-  },
-]
+const instructors = MENTORS
 
 const testimonials = [
   {
@@ -379,6 +344,7 @@ function StatIcon({ name, className = 'h-8 w-8' }) {
 
 function Home() {
   const navigate = useNavigate()
+  const location = useLocation()
   const packsRef = useRef(null)
   const mentorsRef = useRef(null)
   const whyRef = useRef(null)
@@ -498,13 +464,25 @@ function Home() {
     return () => window.clearInterval(intervalId)
   }, [])
 
+  useEffect(() => {
+    const id = location.hash.replace('#', '')
+    const frame = window.requestAnimationFrame(() => {
+      if (!id) {
+        window.scrollTo(0, 0)
+        return
+      }
+      document.getElementById(id)?.scrollIntoView({ block: 'start' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [location.hash, location.pathname])
+
   const handleBuy = (packageId) => {
     navigate(packagePath(packageId))
   }
 
   return (
     <main>
-      <section id="home" className="relative overflow-hidden bg-ink-950 text-white">
+      <section id="home" className="relative scroll-mt-28 overflow-hidden bg-ink-950 text-white">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(37,99,235,0.22),transparent_46%),radial-gradient(ellipse_at_72%_42%,rgba(14,165,233,0.14),transparent_40%)]" />
         <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-28 sm:px-6 sm:pt-32 lg:px-8 lg:pb-16">
           <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-6">
@@ -651,7 +629,7 @@ function Home() {
         </div>
       </section>
 
-      <section id="courses" ref={packsRef} className="relative overflow-hidden bg-[#0b1220] text-white">
+      <section id="courses" ref={packsRef} className="relative scroll-mt-28 overflow-hidden bg-[#0b1220] text-white">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(245,193,74,0.08),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(15,23,42,0.9),transparent_50%)]" />
         <div className="pack-orb pointer-events-none absolute -left-16 top-24 h-56 w-56 rounded-full bg-gold-400/10 blur-3xl" aria-hidden="true" />
         <div className="pack-orb pointer-events-none absolute -right-10 bottom-10 h-64 w-64 rounded-full bg-sky-500/10 blur-3xl" style={{ animationDelay: '1.4s' }} aria-hidden="true" />
@@ -737,7 +715,8 @@ function Home() {
       </section>
 
       <section ref={mentorsRef} className="relative overflow-hidden bg-[#f4f6f9]">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_at_top,rgba(245,193,74,0.12),transparent_60%)]" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(ellipse_at_top,rgba(245,193,74,0.16),transparent_62%)]" />
+        <div className="pointer-events-none absolute -right-24 top-24 h-64 w-64 rounded-full bg-[#2563eb]/8 blur-3xl" />
         <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <div className={`mx-auto max-w-2xl text-center ${mentorsVisible ? 'pack-rise' : 'motion-safe:translate-y-6 motion-safe:opacity-0'}`}>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#c48a09]">Mentors</p>
@@ -749,43 +728,14 @@ function Home() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {instructors.map((person, index) => (
-              <div
+              <MentorCard
                 key={person.name}
-                className="mentor-card h-full"
-              >
-                <article
-                  className={`group relative h-full overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white p-6 shadow-[0_10px_30px_rgba(16,32,60,0.06)] transition duration-300 hover:shadow-[0_22px_44px_rgba(16,32,60,0.14)] ${
-                    mentorsVisible ? 'pack-rise' : 'motion-safe:translate-y-8 motion-safe:opacity-0'
-                  }`}
-                  style={{ animationDelay: `${0.12 + index * 0.1}s` }}
-                >
-                  <div className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r transition duration-500 group-hover:h-2 ${person.tone}`} />
-                  <div className="flex items-start justify-between gap-3">
-                    <div className={`relative h-16 w-16 overflow-hidden rounded-2xl bg-gradient-to-br shadow-md ring-2 ring-white transition duration-500 group-hover:ring-4 group-hover:shadow-lg ${person.tone}`}>
-                      {person.photo ? (
-                        <img
-                          src={person.photo}
-                          alt={person.name}
-                          className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <span className="flex h-full w-full items-center justify-center text-lg font-extrabold text-white">
-                          {person.initials}
-                        </span>
-                      )}
-                    </div>
-                    <span className="rounded-full bg-[#10203c]/5 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-[#10203c] transition duration-300 group-hover:-translate-y-0.5 group-hover:bg-[#10203c] group-hover:text-white">
-                      {person.chip}
-                    </span>
-                  </div>
-                  <h3 className="mt-5 text-lg font-bold tracking-tight text-[#10203c]">{person.name}</h3>
-                  <p className="mt-1 text-sm font-semibold text-[#c48a09]">{person.title}</p>
-                  <p className="mt-3 text-sm leading-6 text-slate-600">{person.focus}</p>
-                </article>
-              </div>
+                person={person}
+                className={mentorsVisible ? 'pack-rise' : 'motion-safe:translate-y-8 motion-safe:opacity-0'}
+                style={{ animationDelay: `${0.12 + index * 0.1}s` }}
+              />
             ))}
           </div>
         </div>

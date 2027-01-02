@@ -345,12 +345,56 @@ button:disabled {
   animation: faq-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.leader-line {
+  width: 0;
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.leader-line-in {
+  width: 4rem;
+}
+
+.leader-card {
+  position: relative;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.45s ease,
+    box-shadow 0.45s ease;
+}
+
+.leader-card:hover {
+  transform: translateY(-10px);
+  border-color: rgba(245, 193, 74, 0.45);
+  box-shadow:
+    0 0 0 1px rgba(245, 193, 74, 0.22),
+    0 28px 60px rgba(0, 0, 0, 0.38),
+    0 0 36px rgba(245, 193, 74, 0.16);
+}
+
+.leader-photo img {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.leader-card:hover .leader-photo img {
+  transform: scale(1.06);
+}
+
+.leader-role {
+  transition: background-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.leader-card:hover .leader-role {
+  transform: translateY(-1px);
+  background-color: rgba(245, 193, 74, 0.22);
+  box-shadow: 0 0 18px rgba(245, 193, 74, 0.18);
+}
+
 .mentor-card {
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .mentor-card:hover {
-  transform: translateY(-10px);
+  transform: translateY(-6px);
 }
 
 .pack-card {
@@ -392,14 +436,23 @@ button:disabled {
   .pack-orb,
   .why-icon,
   .why-glow,
-  .faq-grow {
+  .faq-grow,
+  .leader-orb {
     animation: none;
+  }
+
+  .leader-line {
+    width: 4rem;
+    transition: none;
   }
 
   .pack-card:hover,
   .pack-card:focus-within,
   .why-card:hover,
   .mentor-card:hover,
+  .leader-card:hover,
+  .leader-card:hover .leader-photo img,
+  .leader-card:hover .leader-role,
   .group:hover .pack-book,
   .group:focus-within .pack-book {
     transform: none;

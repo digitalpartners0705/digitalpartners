@@ -1,10 +1,12 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AuthModal from '../components/AuthModal'
+import MentorCard from '../components/MentorCard'
 import Navbar from '../components/Navbar'
 import SiteFooter from '../components/SiteFooter'
 import { useAuth } from '../context/AuthContext'
 import { SOCIALS } from '../data/community'
+import { MENTORS } from '../data/mentors'
 import { PACKAGES, packagePath } from '../data/packages'
 
 const stats = [
@@ -82,36 +84,7 @@ const journey = [
   },
 ]
 
-const mentors = [
-  {
-    name: 'Ananya Sharma',
-    title: 'Social Growth Mentor',
-    focus: 'Content systems, Instagram and personal branding',
-    photo: '/assets/mentors/ananya.jpg',
-    chip: 'Social',
-  },
-  {
-    name: 'Rohan Mehta',
-    title: 'Paid Ads Specialist',
-    focus: 'Meta Ads, Google campaigns and lead funnels',
-    photo: '/assets/mentors/rohan.jpg',
-    chip: 'Ads',
-  },
-  {
-    name: 'Neha Kapoor',
-    title: 'AI & Automation Coach',
-    focus: 'AI tools, workflows and marketing automation',
-    photo: '/assets/mentors/neha.jpg',
-    chip: 'AI',
-  },
-  {
-    name: 'Arjun Desai',
-    title: 'Freelance Career Mentor',
-    focus: 'Client acquisition, offers and delivery systems',
-    photo: '/assets/mentors/arjun.jpg',
-    chip: 'Career',
-  },
-]
+const mentors = MENTORS
 
 const audiences = [
   {
@@ -157,6 +130,14 @@ const leaders = [
     photo: '/assets/leadership/natik-goyal.jpg',
     photoPosition: 'object-[center_22%]',
   },
+  {
+    role: 'Co-Founder & Managing Director',
+    name: 'Atul Maurya',
+    title: 'Co-Founder & Managing Director, Digital Vidhya',
+    bio: 'With 3+ years of experience in the digital industry, I specialize in affiliate marketing, networking, social media marketing, leadership and team management. My vision is to make Digital Vidhya India’s No. 1 affiliate marketing company and a trusted freelancing platform. Over the next two years, my focus is to help people gain financial support through our affiliate program and build skills for lifelong growth through our freelancing program. Learn. Earn. Grow.',
+    photo: '/assets/leadership/atul-maurya.jpg',
+    photoPosition: 'object-[center_14%]',
+  },
 ]
 
 const affiliatePoints = [
@@ -169,8 +150,10 @@ const affiliatePoints = [
 
 function About() {
   const { authOpen, authMode, signupDefaults, setAuthMode, closeAuth, handleAuthSuccess } = useAuth()
-  const founder = leaders[0]
-  const cofounders = leaders.slice(1)
+  const founders = leaders.filter((person) => person.role.startsWith('Founder'))
+  const cofounders = leaders.filter((person) => person.role.startsWith('Co-Founder'))
+  const leadersRef = useRef(null)
+  const [leadersVisible, setLeadersVisible] = useState(false)
 
   useEffect(() => {
     const previous = document.title
@@ -179,6 +162,26 @@ function About() {
     return () => {
       document.title = previous
     }
+  }, [])
+
+  useEffect(() => {
+    const node = leadersRef.current
+    if (!node) return undefined
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setLeadersVisible(true)
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setLeadersVisible(true)
+      },
+      { threshold: 0.18 },
+    )
+
+    observer.observe(node)
+    return () => observer.disconnect()
   }, [])
 
   return (
@@ -399,59 +402,73 @@ function About() {
           </div>
         </section>
 
-        <section className="relative overflow-hidden bg-ink-950 text-white">
+        <section ref={leadersRef} className="relative overflow-hidden bg-ink-950 text-white">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(245,193,74,0.12),transparent_42%),radial-gradient(ellipse_at_90%_80%,rgba(37,99,235,0.16),transparent_40%)]" />
+          <div className="leader-orb pack-orb pointer-events-none absolute -left-16 top-24 h-56 w-56 rounded-full bg-gold-400/10 blur-3xl" />
+          <div className="leader-orb pack-orb pointer-events-none absolute -right-10 bottom-16 h-64 w-64 rounded-full bg-sky-400/10 blur-3xl" style={{ animationDelay: '1.4s' }} />
           <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-            <div className="mx-auto max-w-3xl text-center">
+            <div className={`mx-auto max-w-3xl text-center ${leadersVisible ? 'pack-rise' : 'motion-safe:translate-y-6 motion-safe:opacity-0'}`}>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-300">Leadership</p>
               <h2 className="mt-3 font-[Plus_Jakarta_Sans,Inter,sans-serif] text-3xl font-extrabold tracking-tight sm:text-4xl">
-                Founder and co-founders
+                Founders and co-founders
               </h2>
               <p className="mt-3 text-base leading-7 text-slate-300">
                 Meet the people who lead Digital Vidhya and guide the company, the learning experience, and
                 the learner community.
               </p>
-              <span className="mx-auto mt-5 block h-0.5 w-16 rounded-full bg-gradient-to-r from-gold-300 to-gold-500" />
+              <span className={`leader-line mx-auto mt-5 block h-0.5 rounded-full bg-gradient-to-r from-gold-300 to-gold-500 ${leadersVisible ? 'leader-line-in' : ''}`} />
             </div>
 
-            <article className="mt-12 overflow-hidden rounded-[2rem] border border-gold-400/20 bg-white/[0.04] shadow-[0_24px_80px_rgba(0,0,0,0.28)]">
-              <div className="grid lg:grid-cols-[0.92fr_1.08fr]">
-                <div className="relative min-h-[24rem] bg-[#07111f] sm:min-h-[28rem] lg:min-h-[34rem]">
-                  <img
-                    src={founder.photo}
-                    alt={founder.name}
-                    className="absolute inset-0 h-full w-full object-cover object-[center_18%]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-ink-950/35" />
-                </div>
-                <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-12">
-                  <span className="inline-flex w-fit rounded-full bg-gold-400/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-gold-300 ring-1 ring-gold-400/25">
-                    {founder.role}
-                  </span>
-                  <h3 className="mt-5 font-[Plus_Jakarta_Sans,Inter,sans-serif] text-3xl font-extrabold tracking-tight sm:text-4xl">
-                    {founder.name}
-                  </h3>
-                  <p className="mt-2 text-sm font-semibold text-gold-300 sm:text-base">{founder.title}</p>
-                  <p className="mt-6 text-sm leading-7 text-slate-300 sm:text-[15px] sm:leading-8">{founder.bio}</p>
-                </div>
-              </div>
-            </article>
-
-            <div className="mt-6 grid gap-6 lg:grid-cols-2">
-              {cofounders.map((person) => (
+            <div className="mt-12 grid gap-6 lg:grid-cols-2">
+              {founders.map((person, index) => (
                 <article
                   key={person.name}
-                  className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.04] shadow-[0_18px_50px_rgba(0,0,0,0.22)]"
+                  className={`leader-card overflow-hidden rounded-[1.75rem] border border-gold-400/25 bg-white/[0.04] shadow-[0_24px_80px_rgba(0,0,0,0.28)] ${
+                    leadersVisible ? 'pack-rise' : 'motion-safe:translate-y-8 motion-safe:opacity-0'
+                  }`}
+                  style={{ animationDelay: `${0.12 + index * 0.12}s` }}
                 >
-                  <div className="relative h-[22rem] bg-[#07111f] sm:h-[24rem]">
+                  <div className="leader-photo relative h-[24rem] overflow-hidden bg-[#07111f] sm:h-[28rem]">
                     <img
                       src={person.photo}
                       alt={person.name}
                       className={`h-full w-full object-cover ${person.photoPosition || 'object-[center_18%]'}`}
                     />
+                    <div className="absolute inset-0 bg-gradient-to-t from-ink-950/55 via-transparent to-transparent" />
+                  </div>
+                  <div className="p-6 sm:p-7">
+                    <span className="leader-role inline-flex w-fit rounded-full bg-gold-400/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-gold-300 ring-1 ring-gold-400/25">
+                      {person.role}
+                    </span>
+                    <h3 className="mt-4 font-[Plus_Jakarta_Sans,Inter,sans-serif] text-2xl font-extrabold tracking-tight sm:text-3xl">
+                      {person.name}
+                    </h3>
+                    <p className="mt-2 text-sm font-semibold text-gold-300 sm:text-base">{person.title}</p>
+                    <p className="mt-4 text-sm leading-7 text-slate-300 sm:leading-8">{person.bio}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+              {cofounders.map((person, index) => (
+                <article
+                  key={person.name}
+                  className={`leader-card overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.04] shadow-[0_18px_50px_rgba(0,0,0,0.22)] ${
+                    leadersVisible ? 'pack-rise' : 'motion-safe:translate-y-8 motion-safe:opacity-0'
+                  }`}
+                  style={{ animationDelay: `${0.36 + index * 0.12}s` }}
+                >
+                  <div className="leader-photo relative h-[22rem] overflow-hidden bg-[#07111f] sm:h-[24rem]">
+                    <img
+                      src={person.photo}
+                      alt={person.name}
+                      className={`h-full w-full object-cover ${person.photoPosition || 'object-[center_18%]'}`}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-ink-950/45 via-transparent to-transparent" />
                   </div>
                   <div className="p-5 sm:p-6">
-                    <span className="inline-flex w-fit rounded-full bg-gold-400/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-gold-300 ring-1 ring-gold-400/25">
+                    <span className="leader-role inline-flex w-fit rounded-full bg-gold-400/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-gold-300 ring-1 ring-gold-400/25">
                       {person.role}
                     </span>
                     <h3 className="mt-4 font-[Plus_Jakarta_Sans,Inter,sans-serif] text-2xl font-extrabold tracking-tight">
@@ -473,31 +490,13 @@ function About() {
               Learn from people who work with real campaigns
             </h2>
             <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
-              Mentors guide learners across social growth, paid ads, AI automation, and freelance careers.
+              Get guided by mentors who work with real client projects, not theory alone.
             </p>
           </div>
 
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {mentors.map((person) => (
-              <article
-                key={person.name}
-                className="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <img
-                    src={person.photo}
-                    alt={person.name}
-                    className="h-16 w-16 rounded-2xl object-cover"
-                    loading="lazy"
-                  />
-                  <span className="rounded-full bg-[#10203c]/5 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-[#10203c]">
-                    {person.chip}
-                  </span>
-                </div>
-                <h3 className="mt-5 text-lg font-bold text-[#10203c]">{person.name}</h3>
-                <p className="mt-1 text-sm font-semibold text-[#c48a09]">{person.title}</p>
-                <p className="mt-3 text-sm leading-6 text-slate-600">{person.focus}</p>
-              </article>
+              <MentorCard key={person.name} person={person} />
             ))}
           </div>
         </section>

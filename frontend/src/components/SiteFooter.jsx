@@ -12,7 +12,7 @@ const QUICK_LINKS = [
 const LEGAL_LINKS = [
   { label: 'Privacy Policy', to: '/privacy-policy' },
   { label: 'Terms & Conditions', to: '/terms' },
-  { label: 'Registrations & Certificates', to: '/registrations-certificates' },
+  { label: 'Company Documents', to: '/registrations-certificates' },
 ]
 
 const PACKAGE_LINKS = PACKAGES.map((pkg) => ({
@@ -194,7 +194,7 @@ function SiteFooter() {
               Terms & Conditions
             </Link>
             <Link to="/registrations-certificates" className="text-slate-400 transition hover:text-gold-300">
-              Registrations & Certificates
+              Company Documents
             </Link>
             <p className="flex items-center gap-2 text-slate-500">
               {['Learn', 'Build', 'Earn'].map((word, index) => (

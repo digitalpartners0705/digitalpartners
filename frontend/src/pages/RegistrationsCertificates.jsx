@@ -57,62 +57,109 @@ const documents = [
     ],
     note: 'This is a system generated digitally signed Registration Certificate, issued based on electronic approval of the application on 16/11/2026.',
   },
+  {
+    id: 'udyam',
+    kicker: 'Ministry of Micro, Small and Medium Enterprises',
+    title: 'Udyam Registration Certificate',
+    issuer: 'Government of India · Udyam Registration',
+    summary:
+      'This Udyam Registration Certificate confirms that DIGITAL VIDHYA PRIVATE LIMITED is registered as a Micro enterprise under the Ministry of MSME, with Udyam registration dated 2 January 2027.',
+    preview: '/assets/company/udyam-registration-certificate.png',
+    file: '/assets/company/Udyam_Certificate_Digital_Vidhya.pdf',
+    downloadName: 'Udyam Certificate.pdf',
+    layout: 'stacked',
+    facts: [
+      { label: 'Udyam Registration Number', value: 'UDYAM-UP-50-0324571' },
+      { label: 'Name of Enterprise', value: 'DIGITAL VIDHYA PRIVATE LIMITED' },
+      { label: 'Type of Enterprise', value: 'Micro' },
+      { label: 'Major Activity', value: 'Services' },
+      { label: 'Social Category of Entrepreneur', value: 'General' },
+      {
+        label: 'Official Address of Enterprise',
+        value:
+          'Flat/Door/Block No.: 614/P-002, Name of Premises/Building: (K-376), Village/Town: RAHIM NAGAR, Block: DUDAULI, Road/Street/Lane: FAIZULLAGANJ, City: LUCKNOW, District: LUCKNOW, State: UTTAR PRADESH, Pin: 226020',
+      },
+      { label: 'Date of Incorporation / Registration', value: '02/11/2026' },
+      { label: 'Date of Commencement of Business', value: '02/11/2026' },
+      { label: 'NIC Code', value: '85499 - Other educational services n.e.c.' },
+      { label: 'Date of Udyam Registration', value: '02/01/2027' },
+    ],
+    note: 'This is a computer generated statement. No signature is required. Printed from udyamregistration.gov.in on 02/01/2027.',
+  },
 ]
 
 function DocumentCard({ document }) {
-  return (
-    <article id={document.id} className="scroll-mt-28 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="grid lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+  const stacked = document.layout === 'stacked'
+
+  const preview = (
+    <a
+      href={document.file}
+      target="_blank"
+      rel="noreferrer"
+      className={`flex items-start justify-center bg-slate-100 p-4 sm:p-6 ${stacked ? 'border-t border-slate-200' : ''}`}
+    >
+      <img
+        src={document.preview}
+        alt={`${document.title} for Digital Vidhya Private Limited`}
+        className={`h-auto w-full rounded-lg bg-white shadow-sm ring-1 ring-slate-200 ${stacked ? 'max-w-2xl' : 'max-w-xl'}`}
+      />
+    </a>
+  )
+
+  const info = (
+    <div className="p-6 sm:p-8">
+      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#c48a09]">{document.kicker}</p>
+      <h2 className="mt-3 font-[Plus_Jakarta_Sans,Inter,sans-serif] text-2xl font-extrabold tracking-tight text-[#10203c]">
+        {document.title}
+      </h2>
+      <p className="mt-2 text-sm font-medium text-slate-500">{document.issuer}</p>
+      <p className="mt-4 text-base leading-7 text-slate-600">{document.summary}</p>
+
+      <dl className="mt-6 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-slate-50">
+        {document.facts.map((fact) => (
+          <div key={fact.label} className="grid gap-1 px-4 py-3 sm:grid-cols-[11.5rem_minmax(0,1fr)] sm:gap-4">
+            <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">{fact.label}</dt>
+            <dd className="text-sm font-medium leading-6 text-[#10203c]">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <p className="mt-4 text-sm leading-6 text-slate-500">{document.note}</p>
+
+      <div className="mt-6 flex flex-wrap gap-3">
         <a
           href={document.file}
           target="_blank"
           rel="noreferrer"
-          className="flex items-start justify-center bg-slate-100 p-4 sm:p-6"
+          className="rounded-full bg-gradient-to-b from-gold-300 via-gold-400 to-gold-500 px-5 py-2.5 text-sm font-bold text-[#1a1203] transition hover:brightness-105"
         >
-          <img
-            src={document.preview}
-            alt={`${document.title} for Digital Vidhya Private Limited`}
-            className="h-auto w-full max-w-xl rounded-lg bg-white shadow-sm ring-1 ring-slate-200"
-          />
+          View document
         </a>
+        <a
+          href={document.file}
+          download={document.downloadName}
+          className="rounded-full border border-slate-300 px-5 py-2.5 text-sm font-semibold text-[#10203c] transition hover:border-slate-400 hover:bg-slate-50"
+        >
+          Download PDF
+        </a>
+      </div>
+    </div>
+  )
 
-        <div className="p-6 sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#c48a09]">{document.kicker}</p>
-          <h2 className="mt-3 font-[Plus_Jakarta_Sans,Inter,sans-serif] text-2xl font-extrabold tracking-tight text-[#10203c]">
-            {document.title}
-          </h2>
-          <p className="mt-2 text-sm font-medium text-slate-500">{document.issuer}</p>
-          <p className="mt-4 text-base leading-7 text-slate-600">{document.summary}</p>
+  if (stacked) {
+    return (
+      <article id={document.id} className="scroll-mt-28 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        {info}
+        {preview}
+      </article>
+    )
+  }
 
-          <dl className="mt-6 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-slate-50">
-            {document.facts.map((fact) => (
-              <div key={fact.label} className="grid gap-1 px-4 py-3 sm:grid-cols-[11.5rem_minmax(0,1fr)] sm:gap-4">
-                <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">{fact.label}</dt>
-                <dd className="text-sm font-medium leading-6 text-[#10203c]">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <p className="mt-4 text-sm leading-6 text-slate-500">{document.note}</p>
-
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a
-              href={document.file}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-full bg-gradient-to-b from-gold-300 via-gold-400 to-gold-500 px-5 py-2.5 text-sm font-bold text-[#1a1203] transition hover:brightness-105"
-            >
-              View document
-            </a>
-            <a
-              href={document.file}
-              download={document.downloadName}
-              className="rounded-full border border-slate-300 px-5 py-2.5 text-sm font-semibold text-[#10203c] transition hover:border-slate-400 hover:bg-slate-50"
-            >
-              Download PDF
-            </a>
-          </div>
-        </div>
+  return (
+    <article id={document.id} className="scroll-mt-28 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="grid lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+        {preview}
+        {info}
       </div>
     </article>
   )
@@ -123,7 +170,7 @@ function RegistrationsCertificates() {
 
   useEffect(() => {
     const previous = document.title
-    document.title = 'Registrations & Certificates | Digital Vidhya'
+    document.title = 'Company Documents | Digital Vidhya'
     window.scrollTo(0, 0)
     return () => {
       document.title = previous
@@ -142,13 +189,14 @@ function RegistrationsCertificates() {
               Digital Vidhya Private Limited
             </p>
             <h1 className="mt-3 font-[Plus_Jakarta_Sans,Inter,sans-serif] text-3xl font-extrabold tracking-tight sm:text-5xl">
-              Registrations & <span className="gold-text">Certificates</span>
+              Company <span className="gold-text">Documents</span>
             </h1>
             <p className="mt-4 max-w-3xl text-base leading-7 text-slate-300">
-              Official company documents for Digital Vidhya Private Limited. The Certificate of Incorporation
-              and GST Registration Certificate below confirm that the company is incorporated and GST registered.
+              Official company documents for Digital Vidhya Private Limited. The Certificate of Incorporation,
+              GST Registration Certificate, and Udyam Registration Certificate below confirm that the company is
+              incorporated, GST registered, and registered as a Micro enterprise.
             </p>
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
               <a
                 href="#incorporation"
                 className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 transition hover:border-gold-300/40 hover:bg-white/10"
@@ -162,6 +210,13 @@ function RegistrationsCertificates() {
               >
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-300">GSTIN</p>
                 <p className="mt-2 text-sm font-semibold text-white">09AANCD2167M1Z3</p>
+              </a>
+              <a
+                href="#udyam"
+                className="rounded-2xl border border-white/10 bg-white/5 px-5 py-4 transition hover:border-gold-300/40 hover:bg-white/10"
+              >
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-300">UDYAM</p>
+                <p className="mt-2 text-sm font-semibold text-white">UDYAM-UP-50-0324571</p>
               </a>
             </div>
           </div>
@@ -177,7 +232,7 @@ function RegistrationsCertificates() {
               <h2 className="text-lg font-bold">Need to verify a document?</h2>
               <p className="mt-2 text-sm leading-6 text-slate-300">
                 Contact Digital Vidhya through our official support channel if you have a question about the
-                Certificate of Incorporation or GST Registration Certificate.
+                Certificate of Incorporation, GST Registration Certificate, or Udyam Registration Certificate.
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <a
